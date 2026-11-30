@@ -10,9 +10,10 @@
      In MUI's sx prop:   sx={{ color: "var(--color-primary)" }}
    ============================================================ */
 
-/* Loads the Roboto font from Google Fonts in three weights:
-   400 = regular, 500 = medium, 700 = bold. */
-@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap");
+/* Loads two fonts from Google Fonts:
+   Roboto in three weights (400 = regular, 500 = medium, 700 = bold),
+   and Aboreto (only one weight, 400), used for page titles. */
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Aboreto&display=swap");
 
 /* :root means "the whole page", so these variables can be used
    everywhere in the app. A CSS variable always starts with --  */
@@ -47,6 +48,10 @@
   /* All text uses Roboto. sans-serif is a backup font, used if
      Roboto cannot be loaded for some reason. */
   --font-family: "Roboto", sans-serif;
+
+  /* The font for page titles and the app bar title.
+     system-ui is the backup font. */
+  --font-family-heading: "Aboreto", system-ui;
 
   /* --- Shape --- */
 

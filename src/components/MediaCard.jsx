@@ -19,6 +19,7 @@ import Tooltip from "@mui/material/Tooltip";
 import EditItemDialog from "./EditItemDialog";
 import AddMediaDialog from "./AddMediaDialog";
 import { typeInfo, unknownTypeInfo } from "../models/mediaConstants";
+import useMenu from "../hooks/useMenu";
 
 // The card gets ONE item and shows it.
 // It does not own the item's data: status and liked come straight from
@@ -26,33 +27,25 @@ import { typeInfo, unknownTypeInfo } from "../models/mediaConstants";
 function MediaCard({ item, lists, onSave, onRemove, onAddMedia }) {
   const { title, type, creator, releaseYear, status, liked, pictureUrl } = item;
 
+  const { menuAnchor, isMenuOpen, handleMenuOpen, handleMenuClose } = useMenu();
+
   const { icon: TypeIcon, label: typeLabel } =
     typeInfo[type] ?? unknownTypeInfo;
 
   // Only state about how the card LOOKS is kept here:
   const [isEditOpen, setIsEditOpen] = useState(false); // is the edit dialog open?
   const [isAddToListOpen, setIsAddToListOpen] = useState(false); // is the add-to-list dialog open?
-  const [menuAnchor, setMenuAnchor] = useState(null); // which "..." button the menu hangs on (null = closed)
   const [imageFailed, setImageFailed] = useState(false); // did the picture fail to load?
 
-  const isMenuOpen = menuAnchor !== null;
   const showImage = pictureUrl && !imageFailed;
 
-  function handleMenuOpen(event) {
-    setMenuAnchor(event.currentTarget);
-  }
-
-  function handleMenuClose() {
-    setMenuAnchor(null);
-  }
-
   function handleEditClick() {
-    setMenuAnchor(null);
+    handleMenuClose();
     setIsEditOpen(true);
   }
 
   function handleAddToListClick() {
-    setMenuAnchor(null);
+    handleMenuClose();
     setIsAddToListOpen(true);
   }
 

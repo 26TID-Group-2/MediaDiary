@@ -1,4 +1,5 @@
 import { useState } from "react";
+import Typography from "@mui/material/Typography";
 import { signUp, logIn } from "../services/authService.js";
 
 export default function AuthPage({ onAuthenticated }) {
@@ -31,7 +32,9 @@ export default function AuthPage({ onAuthenticated }) {
 
   return (
     <div>
-      <h1>Login / SignUp</h1>
+      <Typography variant="h4" component="h1">
+        Login / SignUp
+      </Typography>
       {error && <p style={{ color: "red" }}>{error}</p>}
 
       <form>

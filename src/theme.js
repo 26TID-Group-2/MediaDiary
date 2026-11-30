@@ -35,6 +35,9 @@ const theme = createTheme({
   typography: {
     //Font - all text should in our app be Roboto font. sans-serif is a backup font - If roboto can't be loaded for some reason, the browser uses a similiar font instead.
     fontFamily: "Roboto, sans-serif",
+
+    h4: { fontFamily: "var(--font-family-heading)", fontWeight: 400 },
+    h5: { fontFamily: "var(--font-family-heading)", fontWeight: 400 },
   },
   shape: {
     //How rounded the corners should be on cards, buttons etc. The bigger the number, the rounder the corner.

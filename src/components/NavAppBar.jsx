@@ -59,6 +59,8 @@ export default function NavAppBar({ onLogout }) {
             sx={{
               color: "inherit",
               textDecoration: "none",
+              fontFamily: "var(--font-family-heading)",
+              fontWeight: 400,
             }}
           >
             Media Diary
