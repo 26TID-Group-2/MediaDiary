@@ -33,7 +33,10 @@ export async function addList(name, mediaType) {
   list.set("name", name);
   list.set("mediaType", mediaType);
   list.set("owner", currentUser);
-  list.setACL(new Parse.ACL(currentUser)); // only the owner, for now (who can read and modify the list)
+
+  const acl = new Parse.ACL(currentUser);
+  acl.setPublicReadAccess(true);
+  list.setACL(acl);
 
   return list.save();
 }
