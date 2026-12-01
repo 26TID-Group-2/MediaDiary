@@ -72,7 +72,7 @@ function MediaCard({ item, lists, onSave, onRemove, onAddMedia }) {
             justifyContent: "center",
           }}
         >
-          <ImageOutlinedIcon sx={{ fontSize: 48, color: "white" }} />
+          <ImageOutlinedIcon sx={{ fontSize: 48, color: "common.white" }} />
         </Box>
       )}
 

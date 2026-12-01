@@ -59,7 +59,7 @@ export default function NavAppBar({ onLogout }) {
             sx={{
               color: "inherit",
               textDecoration: "none",
-              fontFamily: "var(--font-family-heading)",
+              fontFamily: (theme) => theme.typography.h4.fontFamily,
               fontWeight: 400,
             }}
           >
