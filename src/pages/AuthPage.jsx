@@ -1,58 +1,61 @@
 import { useState } from "react";
-import Typography from "@mui/material/Typography";
-import { signUp, logIn } from "../services/authService.js";
+import Alert from "@mui/material/Alert";
+import AuthCard from "../components/auth/AuthCard.jsx";
+import AuthModeToggle from "../components/auth/AuthModeToggle.jsx";
+import LoginForm from "../components/auth/LoginForm.jsx";
+import SignUpForm from "../components/auth/SignUpForm.jsx";
+import { signUp, logIn, logOut } from "../services/authService.js";
 
+//The first page you see when you are not logged in.
+//It decides whether to show the log in form or the sign up form,
+//and it is the only place that talks to authService. The forms only show fields and errors.
 export default function AuthPage({ onAuthenticated }) {
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  //"login" or "signup"
+  const [mode, setMode] = useState("login");
+  //The green message shown after a new account has been created
+  const [successMessage, setSuccessMessage] = useState("");
 
-  async function handleSignUp(e) {
-    e.preventDefault();
-    setError("");
-    try {
-      const user = await signUp(username, password);
-      onAuthenticated(user);
-    } catch (err) {
-      setError(err.message);
-      console.error(error);
-    }
+  function handleModeChange(newMode) {
+    setMode(newMode);
+    setSuccessMessage("");
   }
 
-  async function handleLogin(e) {
-    e.preventDefault();
-    setError("");
-    try {
-      const user = await logIn(username, password);
-      onAuthenticated(user);
-    } catch (err) {
-      setError(err.message);
-    }
+  async function handleLogin(username, password) {
+    const user = await logIn(username, password);
+    onAuthenticated(user);
+  }
+
+  async function handleSignUp(username, password) {
+    await signUp(username, password);
+    await logOut();
+
+    setSuccessMessage(
+      `Your account "${username}" has been created. You can now log in.`,
+    );
+    setMode("login"); //go to the log in form
   }
 
   return (
-    <div>
-      <Typography variant="h4" component="h1">
-        Login / SignUp
-      </Typography>
-      {error && <p style={{ color: "red" }}>{error}</p>}
+    <AuthCard
+      subtitle={
+        mode === "login"
+          ? "Welcome back! Log in to see your lists."
+          : "Create an account to start your lists."
+      }
+    >
+      <AuthModeToggle mode={mode} onChange={handleModeChange} />
 
-      <form>
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button onClick={handleLogin}>Log In</button>
-        <button onClick={handleSignUp}>Sign Up</button>
-      </form>
-    </div>
+      {successMessage && (
+        <Alert severity="success" sx={{ mb: 1 }}>
+          {successMessage}
+        </Alert>
+      )}
+
+      {mode === "login" ? (
+        <LoginForm onLogin={handleLogin} />
+      ) : (
+        <SignUpForm onSignUp={handleSignUp} />
+      )}
+    </AuthCard>
   );
 }
