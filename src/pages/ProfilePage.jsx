@@ -6,7 +6,7 @@ import Typography from "@mui/material/Typography";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 
-//Alert is a coloured box for messsages. Green = success. Red = error
+//Alert is a coloured box for messages. Green = success. Red = error
 import Alert from "@mui/material/Alert";
 
 //Our own methods
@@ -14,6 +14,7 @@ import { currentUser, changePassword } from "../services/authService.js";
 
 //onLogout is a PROP: the logout function from App.jsx.
 //App.jsx owns the logged-in user, so App.jsx is the one that logs out.
+//All colours come from theme.js
 export default function ProfilePage({ onLogout }) {
   const [newPassword, setNewPassword] = useState("");
 
@@ -57,11 +58,10 @@ export default function ProfilePage({ onLogout }) {
       <Link to="/">Back to My List</Link>
 
       <Typography variant="h4" component="h1" sx={{ mt: 2 }}>
-        {" "}
         My Profile
       </Typography>
 
-      <Typography sx={{ mt: 1, color: "var(--color-text-secondary)" }}>
+      <Typography sx={{ mt: 1, color: "text.secondary" }}>
         Logged in as {currentUser().getUsername()}
       </Typography>
 
@@ -71,7 +71,8 @@ export default function ProfilePage({ onLogout }) {
         </Typography>
 
         {/* A controlled component, like in AddListCard.
-            type="password" hides the text with dots while the user types. */}
+            type="password" hides the text with dots while the user types.
+            The purple colour when the field is selected comes from theme.js. */}
         <TextField
           type="password"
           label="New Password"
@@ -79,14 +80,9 @@ export default function ProfilePage({ onLogout }) {
           margin="normal"
           value={newPassword}
           onChange={(event) => setNewPassword(event.target.value)}
-          sx={{
-            "& label.Mui-focused": { color: "var(--color-primary)" },
-            "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
-              {
-                borderColor: "var(--color-primary)",
-              },
-          }}
         />
+
+        {/* error={passwordsDoNotMatch} makes the field red when the passwords are not the same */}
         <TextField
           type="password"
           label="Repeat New Password"
@@ -98,29 +94,15 @@ export default function ProfilePage({ onLogout }) {
           helperText={
             passwordsDoNotMatch ? "The passwords are not the same!" : ""
           }
-          //:not(.Mui-error) means "only when there is no error",
-          //so the field stays red (not purple) when the passwords are not the same.
-          sx={{
-            "& label.Mui-focused:not(.Mui-error)": {
-              color: "var(--color-primary)",
-            },
-            "& .MuiOutlinedInput-root.Mui-focused:not(.Mui-error) .MuiOutlinedInput-notchedOutline":
-              {
-                borderColor: "var(--color-primary)",
-              },
-          }}
         />
-
         {/* disabled while a field is empty, or while the two passwords are not the same.
-            || means "or". */}
+            || means "or". The purple colour comes from theme.js. */}
         <Button
           type="submit"
           variant="contained"
-          disabled={newPassword === "" || confirmPassword === ""}
-          sx={{
-            bgcolor: "var(--color-primary)",
-            "&:hover": { bgcolor: "var(--color-primary-dark)" },
-          }}
+          disabled={
+            newPassword === "" || confirmPassword === "" || passwordsDoNotMatch
+          }
         >
           Change password
         </Button>
@@ -135,6 +117,7 @@ export default function ProfilePage({ onLogout }) {
           {message.text}
         </Alert>
       )}
+
       {/* LOG OUT
           variant="outlined": a button with only a border, so it looks less
           important than "Change password" and is not pressed by mistake.
@@ -147,11 +130,11 @@ export default function ProfilePage({ onLogout }) {
         onClick={onLogout}
         sx={{
           mt: 2,
-          color: "var(--color-primary-dark)",
-          borderColor: "var(--color-primary)",
+          color: "primary.dark",
+          borderColor: "primary.main",
           "&:hover": {
-            borderColor: "var(--color-primary-dark)",
-            bgcolor: "var(--color-background)",
+            borderColor: "primary.dark",
+            bgcolor: "background.default",
           },
         }}
       >

@@ -103,9 +103,9 @@ export default function AddListCard({ onAddList }) {
           minHeight: 280, //Minimum height of the card
           alignSelf: "stretch", //It stretches to match the highest card - might be removed if we dont have the size of the cards be different
           display: "flex", //Makes the card a "flex box", which lets the button inside it grow. Works together with flexGrow: 1 on CardActionArea below.
-          borderRadius: "var(--radius)", //Rounded corners
-          border: "2px dashed var(--color-primary)", //Dashed purple border, shows that this is an empty slot
-          bgcolor: "var(--color-surface)", //White background
+          borderRadius: 1, //Rounded corners
+          border: "2px dashed primary.main", //Dashed purple border, shows that this is an empty slot
+          bgcolor: "background.paper", //White background
           boxShadow: "none", //No shadow, so it looks flatter than the real cards
         }}
       >
@@ -124,7 +124,7 @@ export default function AddListCard({ onAddList }) {
         >
           {/* The plus icon. aria-hidden=true tells the screen readers to skip it - "Add list" already says what the button does */}
           <AddIcon
-            sx={{ fontSize: 56, color: "var(--color-primary)" }}
+            sx={{ fontSize: 56, color: "primary.main" }}
             aria-hidden="true"
           />
 
@@ -134,7 +134,7 @@ export default function AddListCard({ onAddList }) {
           <Typography
             variant="h6"
             component="span"
-            sx={{ color: "var(--color-primary-dark)" }}
+            sx={{ color: "primary.dark" }}
           >
             Add list
           </Typography>
@@ -174,18 +174,18 @@ export default function AddListCard({ onAddList }) {
               //These lines make the label and the border purple instead.
               sx={{
                 //The label, when the field is selected
-                "& label.Mui-focused": { color: "var(--color-primary)" },
+                "& label.Mui-focused": { color: "primary.main" },
                 //The border, when the field is selected
                 "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
                   {
-                    borderColor: "var(--color-primary)",
+                    borderColor: "primary.main",
                   },
               }}
             />
             <Typography
               id="media-type-label"
               variant="body2"
-              sx={{ mt: 2, mb: 1, color: "var(--color-text-secondary)" }}
+              sx={{ mt: 2, mb: 1, color: "text.secondary" }}
             >
               What will this list contain?
             </Typography>
@@ -215,8 +215,8 @@ export default function AddListCard({ onAddList }) {
                 //also while the mouse is over it
                 "& .MuiToggleButton-root.Mui-selected, & .MuiToggleButton-root.Mui-selected:hover":
                   {
-                    bgcolor: "var(--color-background)",
-                    color: "var(--color-primary-dark)",
+                    bgcolor: "background.default",
+                    color: "primary.dark",
                   },
               }}
             >
@@ -237,10 +237,7 @@ export default function AddListCard({ onAddList }) {
           {/* The buttons at the bottom of the dialog */}
           <DialogActions>
             {/* Cancel closes the dialog without saving anything */}
-            <Button
-              onClick={handleClose}
-              sx={{ color: "var(--color-primary-dark)" }}
-            >
+            <Button onClick={handleClose} sx={{ color: "primary.dark" }}>
               Cancel
             </Button>
 
@@ -254,8 +251,8 @@ export default function AddListCard({ onAddList }) {
               variant="contained"
               disabled={name.trim() === "" || mediaType === null}
               sx={{
-                bgcolor: "var(--color-primary)", //Purple button
-                "&:hover": { bgcolor: "var(--color-primary-dark)" }, //Darker purple when hovered
+                bgcolor: "primary.main", //Purple button
+                "&:hover": { bgcolor: "primary.dark" }, //Darker purple when hovered
               }}
             >
               Create
