@@ -2,8 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import {
   fetchMediaItems,
   updateMediaItem,
-  deleteMediaItem,
+  removeMediaItem,
 } from "../services/mediaService.js";
+import useRemove from "./useRemove.js";
 
 // Holds the media items of every list the app has looked at,
 // as one object: { [listId]: [item, item, ...] }.
@@ -70,21 +71,18 @@ export function useMediaItems(user, lists) {
     }
   }
 
-  async function handleRemoveMedia(id) {
-    try {
-      await deleteMediaItem(id);
-      setMediaByList((previous) =>
-        Object.fromEntries(
-          Object.entries(previous).map(([listId, items]) => [
-            listId,
-            items.filter((item) => item.id !== id),
-          ]),
-        ),
-      );
-    } catch (error) {
-      alert(error.message);
-    }
-  }
+  // useRemove does the database call and the error handling;
+  // we only say how the state changes afterwards.
+  const { remove: handleRemoveMedia } = useRemove(removeMediaItem, (id) =>
+    setMediaByList((previous) =>
+      Object.fromEntries(
+        Object.entries(previous).map(([listId, items]) => [
+          listId,
+          items.filter((item) => item.id !== id),
+        ]),
+      ),
+    ),
+  );
 
   return {
     mediaByList,
