@@ -2,6 +2,7 @@ import "./styling/App.css";
 import Home from "./pages/Home.jsx";
 import ListPage from "./pages/ListPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
+import FriendsPage from "./pages/FriendsPage.jsx";
 import { Link, Route, Routes } from "react-router-dom";
 import { useEffect, useState } from "react";
 
@@ -15,10 +16,22 @@ import {
   leaveList,
 } from "./services/listService.js";
 
+import NavAppBar from "./components/NavAppBar.jsx";
+import { useMediaItems } from "./hooks/useMediaItems.js";
+
 function App() {
   const [user, setUser] = useState(currentUser());
   const [lists, setLists] = useState([]);
   const [memberships, setMemberships] = useState([]);
+  // The media items of all lists live here, in one place.
+  const {
+    mediaByList,
+    loadMedia,
+    resetMedia,
+    handleAddMedia,
+    handleSaveMedia,
+    handleRemoveMedia,
+  } = useMediaItems(user, lists);
 
   useEffect(() => {
     // nobody logged in yet: nothing to load
@@ -32,9 +45,10 @@ function App() {
     loadLists();
   }, [user]); // load again whenever somebody else logs in
 
-  async function handleAddList(name) {
+  //mediaType is "Movie", "TV" or "Book", chosen in AddListCard
+  async function handleAddList(name, mediaType) {
     try {
-      const savedList = await addList(name);
+      const savedList = await addList(name, mediaType);
       setLists([...lists, savedList]);
     } catch (error) {
       alert(error.message);
@@ -62,6 +76,7 @@ function App() {
   async function handleLogout() {
     try {
       await logOut();
+      resetMedia();
       setUser(null);
     } catch (error) {
       alert(error);
@@ -77,24 +92,50 @@ function App() {
   }
 
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <Home
-            lists={lists}
-            memberships={memberships}
-            onAddList={handleAddList}
-            onShare={handleShare}
-            onLeave={handleLeave}
-            onLogout={handleLogout}
-          />
-        }
-      />
-      <Route path="/lists/:listId" element={<ListPage />} />
-      <Route path="/profile" element={<ProfilePage />} />
-      <Route path="*" element={<Link to="/">No such page</Link>} />
-    </Routes>
+    <>
+      <NavAppBar onLogout={handleLogout} />
+
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <Home
+              lists={lists}
+              memberships={memberships}
+              onAddList={handleAddList}
+              onShare={handleShare}
+              onLeave={handleLeave}
+              onLogout={handleLogout}
+              mediaByList={mediaByList}
+              onAddMedia={handleAddMedia}
+              onSaveMedia={handleSaveMedia}
+              onRemoveMedia={handleRemoveMedia}
+              setLists={setLists}
+            />
+          }
+        />
+        <Route
+          path="/lists/:listId"
+          element={
+            <ListPage
+              lists={lists}
+              mediaByList={mediaByList}
+              onLoadMedia={loadMedia}
+              onAddMedia={handleAddMedia}
+              onSaveMedia={handleSaveMedia}
+              onRemoveMedia={handleRemoveMedia}
+              setLists={setLists}
+            />
+          }
+        />
+        <Route
+          path="/profile"
+          element={<ProfilePage onLogout={handleLogout} />}
+        />
+        <Route path="/friends" element={<FriendsPage />} />
+        <Route path="*" element={<Link to="/">No such page</Link>} />
+      </Routes>
+    </>
   );
 }
 

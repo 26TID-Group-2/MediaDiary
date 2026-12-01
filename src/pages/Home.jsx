@@ -1,14 +1,11 @@
-import AddForm from "../components/AddForm.jsx";
-import MyListRow from "../components/MyListRow.jsx";
 import SharedListRow from "../components/SharedListRow.jsx";
 import AddListCard from "../components/AddListCard.jsx";
-import { Link } from "react-router-dom";
+import { Box } from "@mui/material";
 
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
-import Box from "@mui/material/Box";
-import MediaCard from "../components/MediaCard.jsx";
-import sampleMedia from "../data/sampleMedia.js";
+import MediaList from "../components/MediaList.jsx";
+import AddMediaModal from "../components/AddMediaModal.jsx";
 
 // the home page: every list, by name, each one a link to its own page
 export default function Home({
@@ -18,46 +15,32 @@ export default function Home({
   onShare,
   onLeave,
   onLogout,
+  mediaByList,
+  onAddMedia,
+  onSaveMedia,
+  onRemoveMedia,
+  setLists,
 }) {
   return (
     <Container sx={{ py: 4 }}>
       <Typography variant="h4" component="h1">
         My lists
       </Typography>
-      {/* Go through every list belonging to the user */}
-      {lists.map((list) => (
-        // One section for each custom list
-        <Box key={list.id} sx={{ mt: 4 }}>
-          {/* Display the custom list name */}
-          <Typography variant="h5" component="h2">
-            {list.get("name")}
-          </Typography>
 
-          {/* Horizontally scrollable area for MediaCards */}
-          <Box
-            sx={{
-              display: "flex",
-              gap: 3,
-              overflowX: "auto",
-              py: 2,
-            }}
-          >
-            {/* Go through our sample media and create one card per item */}
-            {sampleMedia.map((item) => (
-              <Box key={item.id} sx={{ flexShrink: 0 }}>
-                <MediaCard
-                  title={item.title}
-                  type={item.type}
-                  creator={item.creator}
-                  year={item.year}
-                  status={item.status}
-                  favourite={item.favourite}
-                />
-              </Box>
-            ))}
-          </Box>
-        </Box>
-      ))}
+      {lists.map((list) => {
+        return (
+          <MediaList
+            key={list.id}
+            list={list}
+            items={mediaByList[list.id] ?? []}
+            lists={lists}
+            onAddMedia={onAddMedia}
+            onSave={onSaveMedia}
+            onRemove={onRemoveMedia}
+            setLists={setLists}
+          />
+        );
+      })}
 
       {memberships.length > 0 && (
         <Typography variant="h5" sx={{ mt: 4 }}>
@@ -77,6 +60,10 @@ export default function Home({
       <Box sx={{ mt: 4 }}>
         <AddListCard onAddList={onAddList} />
       </Box>
+
+      {/* The floating + button in the bottom right corner, for adding media to a list */}
+      <AddMediaModal lists={lists} onMediaItemAdded={onAddMedia} />
+
       <Typography variant="h5" sx={{ mt: 4 }}>
         Account
       </Typography>
