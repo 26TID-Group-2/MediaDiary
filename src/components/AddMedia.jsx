@@ -202,7 +202,9 @@ export default function AddMedia({
                     flexShrink: 0,
                   }}
                 >
-                  <ImageOutlinedIcon sx={{ fontSize: 18, color: "white" }} />
+                  <ImageOutlinedIcon
+                    sx={{ fontSize: 18, color: "common.white" }}
+                  />
                 </Box>
               )}
 
@@ -244,7 +246,9 @@ export default function AddMedia({
                   flexShrink: 0,
                 }}
               >
-                <ImageOutlinedIcon sx={{ fontSize: 32, color: "white" }} />
+                <ImageOutlinedIcon
+                  sx={{ fontSize: 32, color: "common.white" }}
+                />
               </Box>
             )}
             <Box>

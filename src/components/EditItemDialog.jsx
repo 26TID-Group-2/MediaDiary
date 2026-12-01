@@ -3,16 +3,14 @@ import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
 import DialogActions from "@mui/material/DialogActions";
-import DialogContentText from "@mui/material/DialogContentText";
-import IconButton from "@mui/material/IconButton";
 import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
 import Checkbox from "@mui/material/Checkbox";
-import CloseIcon from "@mui/icons-material/Close";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
+import ConfirmRemoveDialog from "./ConfirmRemoveDialog";
 import { STATUSES, typeInfo, unknownTypeInfo } from "../models/mediaConstants";
 
 // Edit one item: its status and whether it was liked, or remove it.
@@ -51,13 +49,6 @@ export default function EditItemDialog({ item, onClose, onSave, onRemove }) {
       >
         <DialogTitle id="edit-item-title">
           Edit item
-          <IconButton
-            aria-label="Close"
-            onClick={onClose}
-            sx={{ position: "absolute", right: 8, top: 8 }}
-          >
-            <CloseIcon />
-          </IconButton>
         </DialogTitle>
 
         <DialogContent>
@@ -139,6 +130,9 @@ export default function EditItemDialog({ item, onClose, onSave, onRemove }) {
         </DialogContent>
 
         <DialogActions>
+          <Button onClick={onClose} sx={{ color: "primary.dark" }}>
+            Cancel
+          </Button>
           <Button variant="contained" onClick={handleSave}>
             Save changes
           </Button>
@@ -146,20 +140,13 @@ export default function EditItemDialog({ item, onClose, onSave, onRemove }) {
       </Dialog>
 
       {/* Confirmation dialog, opened on top of the edit dialog */}
-      <Dialog open={isConfirmOpen} onClose={() => setIsConfirmOpen(false)}>
-        <DialogTitle>Remove item?</DialogTitle>
-        <DialogContent>
-          <DialogContentText>
-            "{title}" will be removed from this list.
-          </DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setIsConfirmOpen(false)}>Cancel</Button>
-          <Button color="error" onClick={handleConfirmRemove}>
-            Remove
-          </Button>
-        </DialogActions>
-      </Dialog>
+      <ConfirmRemoveDialog
+        open={isConfirmOpen}
+        title="Remove item?"
+        message={`"${title}" will be removed from this list.`}
+        onCancel={() => setIsConfirmOpen(false)}
+        onConfirm={handleConfirmRemove}
+      />
     </>
   );
 }
