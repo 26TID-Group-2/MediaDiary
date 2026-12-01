@@ -11,16 +11,20 @@ import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 
 const statuses = ["Interested", "In Progress", "Finished"]; // the possible statuses; it never changes, so it lives outside the component
 
-// initialItem (optional): an item that is already on a list ("Add to list" on a card).
-// The form then starts filled in with that item's details.
-export default function AddMedia({ lists, onClose, onAddMedia, initialItem }) {
+export default function AddMedia({
+  lists,
+  onClose,
+  onAddMedia,
+  initialItem,
+  defaultListId,
+}) {
   // use OnMediaItemAdded so the parent can update the list
   // stores what the user types
-  const [searchQuery, setSearchQuery] = useState(initialItem?.title ?? "");
+  const [searchQuery, setSearchQuery] = useState("");
   // title stores the title of the selected media
   const [title, setTitle] = useState(initialItem?.title ?? "");
   // selectedListId stores the id of the list chosen in the dropdown menu
-  const [selectedListId, setSelectedListId] = useState("");
+  const [selectedListId, setSelectedListId] = useState(defaultListId);
   // searchResults stores the array of books returned by the Open Library API
   const [searchResults, setSearchResults] = useState([]);
   // like: true = favourite, false = not favourite

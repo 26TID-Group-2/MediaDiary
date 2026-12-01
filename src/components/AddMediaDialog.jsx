@@ -5,7 +5,7 @@ export default function AddMediaDialog({
   open,
   onClose,
   lists,
-  defaultListId,
+  defaultListId = "",
   initialItem,
   onAddMedia,
 }) {
@@ -28,6 +28,7 @@ export default function AddMediaDialog({
         <AddMedia
           lists={lists}
           onClose={onClose}
+          onAddMediaItemAdded={onAddMedia}
           defaultListId={defaultListId}
           initialItem={initialItem}
           onAddMedia={onAddMedia}
