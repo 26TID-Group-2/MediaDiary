@@ -24,7 +24,14 @@ import useMenu from "../hooks/useMenu";
 // The card gets ONE item and shows it.
 // It does not own the item's data: status and liked come straight from
 // the item, and changes go UP through onSave / onRemove.
-function MediaCard({ item, lists, onSave, onRemove, onAddMedia }) {
+function MediaCard({
+  item,
+  lists = [],
+  onSave,
+  onRemove,
+  onAddMedia,
+  readOnly = "false",
+}) {
   const { title, type, creator, releaseYear, status, liked, pictureUrl } = item;
 
   const { menuAnchor, isMenuOpen, handleMenuOpen, handleMenuClose } = useMenu();
@@ -142,23 +149,27 @@ function MediaCard({ item, lists, onSave, onRemove, onAddMedia }) {
             sx={{ bgcolor: "background.default" }}
           />
 
-          <IconButton
-            aria-label={`More options for ${title}`}
-            aria-haspopup="true"
-            aria-expanded={isMenuOpen}
-            onClick={handleMenuOpen}
-          >
-            <MoreHorizIcon />
-          </IconButton>
+          <>
+            <IconButton
+              aria-label={`More options for ${title}`}
+              aria-haspopup="true"
+              aria-expanded={isMenuOpen}
+              onClick={handleMenuOpen}
+            >
+              <MoreHorizIcon />
+            </IconButton>
 
-          <Menu
-            anchorEl={menuAnchor}
-            open={isMenuOpen}
-            onClose={handleMenuClose}
-          >
-            <MenuItem onClick={handleEditClick}>Edit item</MenuItem>
-            <MenuItem onClick={handleAddToListClick}>Add to list</MenuItem>
-          </Menu>
+            <Menu
+              anchorEl={menuAnchor}
+              open={isMenuOpen}
+              onClose={handleMenuClose}
+            >
+              {!readOnly && (
+                <MenuItem onClick={handleEditClick}>Edit item</MenuItem>
+              )}
+              <MenuItem onClick={handleAddToListClick}>Add to list</MenuItem>
+            </Menu>
+          </>
         </Box>
       </CardContent>
 
