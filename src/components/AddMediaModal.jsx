@@ -21,10 +21,10 @@ export default function AddMediaModal({ lists, onMediaItemAdded }) {
           position: "fixed",
           bottom: 24,
           right: 24,
-          backgroundColor: "var(--color-primary)",
+          backgroundColor: "primary.main",
           color: "#ffffff",
           "&:hover": {
-            backgroundColor: "var(--color-primary-dark)",
+            backgroundColor: "primary.dark",
           },
         }}
       >

@@ -86,17 +86,14 @@ export default function EditItemDialog({ item, onClose, onSave, onRemove }) {
               checkedIcon={<FavoriteIcon />}
               inputProps={{ "aria-label": "Liked" }}
               sx={{
-                color: "var(--color-primary)",
-                "&.Mui-checked": { color: "var(--color-primary)" },
+                color: "primary.main",
+                "&.Mui-checked": { color: "primary.main" },
               }}
             />
           </Box>
 
           {/* The same details as on the card */}
-          <Typography
-            variant="body2"
-            sx={{ color: "var(--color-text-secondary)" }}
-          >
+          <Typography variant="body2" sx={{ color: "text.secondary" }}>
             {[typeLabel, creator.join(", "), releaseYear]
               .filter(Boolean)
               .join(" · ")}

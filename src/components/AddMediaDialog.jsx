@@ -15,7 +15,7 @@ export default function AddMediaDialog({
       onClose={onClose}
       // targets the white box inside the modal
       paperprops={{
-        borderRadius: "var(--radius)",
+        borderRadius: 1,
       }}
     >
       <DialogTitle className="typography-title" color="primary">

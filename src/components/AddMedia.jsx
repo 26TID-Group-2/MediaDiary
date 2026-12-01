@@ -195,7 +195,7 @@ export default function AddMedia({
                     width: 36,
                     height: 54,
                     borderRadius: "4px",
-                    bgcolor: "var(--color-grey)",
+                    bgcolor: "grey.main",
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
@@ -237,7 +237,7 @@ export default function AddMedia({
                   width: 64,
                   height: 96,
                   borderRadius: "6px",
-                  bgcolor: "var(--color-grey)",
+                  bgcolor: "grey.main",
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -290,9 +290,9 @@ export default function AddMedia({
           aria-label={liked ? "Remove from favourites" : "Add to favourites"}
         >
           {liked ? (
-            <FavoriteIcon sx={{ color: "var(--color-primary)" }} />
+            <FavoriteIcon sx={{ color: "primary.main" }} />
           ) : (
-            <FavoriteBorderIcon sx={{ color: "var(--color-primary)" }} />
+            <FavoriteBorderIcon sx={{ color: "primary.main" }} />
           )}
         </IconButton>
 

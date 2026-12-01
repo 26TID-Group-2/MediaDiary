@@ -57,7 +57,7 @@ function MediaCard({ item, lists, onSave, onRemove, onAddMedia }) {
   }
 
   return (
-    <Card sx={{ width: 280, borderRadius: "var(--radius)" }}>
+    <Card sx={{ width: 280, borderRadius: 1 }}>
       {/* Cover: the picture, or a grey placeholder if there is none
         (or if it failed to load). */}
       {showImage ? (
@@ -73,7 +73,7 @@ function MediaCard({ item, lists, onSave, onRemove, onAddMedia }) {
         <Box
           sx={{
             height: 160,
-            bgcolor: "var(--color-grey)",
+            bgcolor: "grey.main",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -93,7 +93,7 @@ function MediaCard({ item, lists, onSave, onRemove, onAddMedia }) {
               {/* titleAccess gives the icon a text that screen readers
                   read aloud, for example "Movie". */}
               <TypeIcon
-                sx={{ color: "var(--color-primary-dark)" }}
+                sx={{ color: "primary.dark" }}
                 titleAccess={typeLabel}
               />
               <Tooltip title={title} placement="top">
@@ -111,17 +111,11 @@ function MediaCard({ item, lists, onSave, onRemove, onAddMedia }) {
                 ["Marta Kauffman", "David Crane"] into
                 "Marta Kauffman, David Crane". */}
             <Tooltip title={creator.join(", ")} placement="top">
-              <Typography
-                variant="body2"
-                sx={{ color: "var(--color-text-secondary)" }}
-              >
+              <Typography variant="body2" sx={{ color: "text.secondary" }}>
                 {creator.join(", ")}
               </Typography>
             </Tooltip>
-            <Typography
-              variant="body2"
-              sx={{ color: "var(--color-text-secondary)" }}
-            >
+            <Typography variant="body2" sx={{ color: "text.secondary" }}>
               {releaseYear}
             </Typography>
           </Box>
@@ -130,12 +124,12 @@ function MediaCard({ item, lists, onSave, onRemove, onAddMedia }) {
           {liked ? (
             <FavoriteIcon
               titleAccess="Liked"
-              sx={{ color: "var(--color-primary)", flexShrink: 0 }}
+              sx={{ color: "primary.main", flexShrink: 0 }}
             />
           ) : (
             <FavoriteBorderIcon
               titleAccess="Not liked"
-              sx={{ color: "var(--color-primary)", flexShrink: 0 }}
+              sx={{ color: "primary.main", flexShrink: 0 }}
             />
           )}
         </Box>
@@ -152,7 +146,7 @@ function MediaCard({ item, lists, onSave, onRemove, onAddMedia }) {
           <Chip
             label={status}
             size="small"
-            sx={{ bgcolor: "var(--color-background)" }}
+            sx={{ bgcolor: "background.default" }}
           />
 
           <IconButton
