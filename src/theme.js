@@ -8,7 +8,7 @@ The whole app gets its colours from here, so if we change a colour here - it cha
 */
 // The font for page titles and the app bar title. system-ui is the backup font.
 // The font itself is loaded in index.html (Google Fonts).
-const headingFontFamily = '"Aboreto", system-ui';
+const headingFontFamily = '"Cinzel", system-ui';
 
 const theme = createTheme({
   palette: {
@@ -46,14 +46,27 @@ const theme = createTheme({
     fontFamily: "Roboto, sans-serif",
 
     //Page titles (h4) and section headings (h5) use the heading font.
-    //Aboreto only exists in weight 400, so we set that, otherwise the browser fakes a bold.
-    //h6 is NOT changed here: it is also used for card titles and dialog titles.
+    //Cinzel comes in weights 400 to 900. We use 400 (regular) for now - change fontWeight here to make headers thicker.
+    //h6 is NOT changed here: it is also used for card titles. Dialog titles are styled in "components" below.
     h4: { fontFamily: headingFontFamily, fontWeight: 400 },
     h5: { fontFamily: headingFontFamily, fontWeight: 400 },
   },
   shape: {
     //How rounded the corners should be on cards, buttons etc. The bigger the number, the rounder the corner.
     borderRadius: 16,
+  },
+  //Changes to how specific MUI components look, everywhere in the app.
+  components: {
+    //The heading of every dialog (pop-up window): heading font, in our purple.
+    MuiDialogTitle: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          fontFamily: headingFontFamily,
+          fontWeight: 600,
+          color: theme.palette.primary.main,
+        }),
+      },
+    },
   },
 });
 
