@@ -70,3 +70,4 @@ export async function removeMediaItem(id) {
   // we only have the id, so we build a stand-in object pointing at that row
   await MediaItem.createWithoutData(id).destroy();
 }
+
