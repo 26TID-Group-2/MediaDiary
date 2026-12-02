@@ -12,9 +12,7 @@ export default function Home({
   lists,
   memberships,
   onAddList,
-  onShare,
   onLeave,
-  onLogout,
   mediaByList,
   onAddMedia,
   onSaveMedia,
@@ -63,11 +61,6 @@ export default function Home({
 
       {/* The floating + button in the bottom right corner, for adding media to a list */}
       <AddMediaModal lists={lists} onMediaItemAdded={onAddMedia} />
-
-      <Typography variant="h5" sx={{ mt: 4 }}>
-        Account
-      </Typography>
-      <button onClick={onLogout}>Logout</button>
     </Container>
   );
 }
