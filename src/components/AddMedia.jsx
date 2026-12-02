@@ -64,7 +64,7 @@ export default function AddMedia({
         onAddMedia(selectedListId, savedItem);
       }
 
-      alert(`${media.title} was successfully added to the list!`);
+      //alert(`${media.title} was successfully added to the list!`);
 
       setMedia(EMPTY_ITEM)
       setSearchQuery(""),
