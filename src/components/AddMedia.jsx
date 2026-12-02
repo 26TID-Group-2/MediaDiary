@@ -8,88 +8,69 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import Chip from "@mui/material/Chip";
 import Box from "@mui/material/Box";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
+import {MEDIA_TYPES,
+        STATUSES,
+        typeInfo,
+        unknownTypeInfo,
+      } from "../models/mediaConstants"
+//const statuses = ["Interested", "In Progress", "Finished"]; // the possible statuses; it never changes, so it lives outside the component
 
-const statuses = ["Interested", "In Progress", "Finished"]; // the possible statuses; it never changes, so it lives outside the component
-
+const EMPTY_ITEM = {
+  title: "",
+  creator: [],
+  type: "Book",
+  pictureUrl: "",
+  releaseYear: "",
+  status: STATUSES[0],
+  liked: false
+}; 
 export default function AddMedia({
   lists,
   onClose,
   onAddMedia,
   initialItem,
   defaultListId,
+  
+  
 }) {
-  // use OnMediaItemAdded so the parent can update the list
-  // stores what the user types
+  
+  const [media, setMedia] = useState(initialItem ?? EMPTY_ITEM);
+
   const [searchQuery, setSearchQuery] = useState("");
-  // title stores the title of the selected media
-  const [title, setTitle] = useState(initialItem?.title ?? "");
-  // selectedListId stores the id of the list chosen in the dropdown menu
-  const [selectedListId, setSelectedListId] = useState(defaultListId);
+
+  const [selectedListId, setSelectedListId] = useState(defaultListId ?? "");
   // searchResults stores the array of books returned by the Open Library API
   const [searchResults, setSearchResults] = useState([]);
-  // like: true = favourite, false = not favourite
-  const [liked, setLike] = useState(false);
-  // the chosen status; starts as "Interested" so there is always a valid value
-  const [currentStatus, setCurrentStatus] = useState("Interested");
-  // creator and year come from the book the user picks in the search results
-  const [creator, setCreator] = useState(
-    initialItem?.creator?.join(", ") ?? "",
-  );
-  const [year, setYear] = useState(initialItem?.releaseYear ?? "");
-  // cover image URL for the selected book
-  const [picture, setPicture] = useState(initialItem?.pictureUrl ?? "");
-  // media type saved with the item
-  const [mediaType, setMediaType] = useState(initialItem?.type ?? "Book");
+  
 
-  // Keep author_name as an array when selecting a book
+
 
   // async because talking to the database (Back4App) takes time
   async function handleSubmit(event) {
     event.preventDefault(); // prevents the page from reloading
 
-    // find the full list object using the id stored in state
-    const matchingList = lists.find((list) => list.id === selectedListId);
-
-    if (!matchingList) {
-      console.error("No list found");
-      return;
-    }
-
-    // temporary: shows what will be saved once the database fields exist
-    console.log(title, creator, year, currentStatus, liked);
 
     try {
-      // await pauses until the database confirms the item is saved
-      const savedItem = await addMediaItem(matchingList.id, {
-        title: title.trim(),
-        // the form shows creators as one text; the database wants an array
-        creator:
-          creator && creator !== "author unknown" ? creator.split(", ") : [],
-        releaseYear: year ? String(year) : "", // the column is a String
-        pictureUrl: picture,
-        type: mediaType,
-        status: currentStatus,
-        liked,
+      // await pauses until the database confirms the item is saved, copy the media object, only the title gets trimmed
+      const savedItem = await addMediaItem(selectedListId, {
+        ...media,
+        title:media.title.trim(),
       });
+        
+
       // notify Home that a new item was saved so it appears immediately
 
       if (onAddMedia) {
-        onAddMedia(matchingList.id, savedItem);
+        onAddMedia(selectedListId, savedItem);
       }
 
-      alert(`${title} was successfully added to the list!`);
-      console.log(savedItem, "successfully saved");
+      alert(`${media.title} was successfully added to the list!`);
 
-      // reset the form after saving
-      setTitle("");
-      setSearchQuery("");
-      setSelectedListId("");
-      setCreator("");
-      setYear("");
-      setLike(false);
-      setCurrentStatus("Interested");
-      setPicture("");
-      setMediaType("Book");
+      setMedia(EMPTY_ITEM)
+      setSearchQuery(""),
+      setSelectedListId("")
+
+    
 
       if (onClose) {
         onClose(); // closes the modal
@@ -116,19 +97,24 @@ export default function AddMedia({
     return `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`;
   }
 
-  // runs when the user clicks a book in the results: fills the form
+  // runs when the user clicks a book in the results: fills the media object
   function handleSelectBook(book) {
-    setCreator(Array.isArray(book.author_name) ? book.author_name : []);
+    setMedia({
+      ...media,
+      title: book.title,
+      creator: Array.isArray(book.author_name) ? book.author_name : [],
+      releaseYear: book.first_publish_year
+      ?String(book.first_publish_year)
+      : "",
+      pictureUrl: getCoverUrl(book.cover_i),
+      type:"Book",
 
-    setTitle(book.title);
+    });
+    
+    
     setSearchQuery(book.title);
-    setCreator(book.author_name?.join(", ") || "author unknown");
-    setYear(book.first_publish_year || "");
-    setPicture(getCoverUrl(book.cover_i));
-    setMediaType("Book");
-
+    setSearchResults([]); 
     // hides the search results
-    setSearchResults([]);
   }
 
   return (
@@ -137,17 +123,21 @@ export default function AddMedia({
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
         {/* title field and search button side by side */}
         <Box sx={{ display: "flex", gap: 1 }}>
+        
           <TextInput
             value={searchQuery}
             onChange={(newValue) => {
               setSearchQuery(newValue);
               setSearchResults([]);
-
-              if (title) {
-                setTitle("");
-                setCreator("");
-                setYear("");
-                setPicture("");
+//typing again clears the previous choice, but keeps status and liked
+              if (media.title) {
+                setMedia({
+                  ...media,
+                  title: "",
+                  creator: [],
+                  releaseYear: "",
+                  pictureUrl: "",
+                })
               }
             }}
           />
@@ -160,7 +150,6 @@ export default function AddMedia({
           </button>
         </Box>
 
-        {/* one clickable row per book found */}
         {/* one clickable row per book found */}
         {searchResults.map((book) => {
           const coverUrl = getCoverUrl(book.cover_i);
@@ -218,14 +207,14 @@ export default function AddMedia({
           );
         })}
 
-        {title && (
+        {media.title && (
           <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
             {" "}
             {/* shows default image when cover picture is undefined */}
-            {picture ? (
+            {media.pictureUrl ? (
               <img
-                src={picture}
-                alt={title || "Book cover"}
+                src={media.pictureUrl}
+                alt={media.title || "Book cover"}
                 style={{
                   width: 64,
                   height: 96,
@@ -253,10 +242,10 @@ export default function AddMedia({
             )}
             <Box>
               <div>
-                <strong>{title}</strong>
+                <strong>{media.title}</strong>
               </div>
-              <div>{creator}</div>
-              {year && <div>{year}</div>}
+              <div>{media.creator.join(",") || "author unknow"}</div>
+              {media.releaseYear && <div>{media.releaseYear}</div>}
             </Box>
           </Box>
         )}
@@ -276,31 +265,32 @@ export default function AddMedia({
 
         {/* one chip per status: the chosen one is filled, the others outlined */}
         <Box sx={{ display: "flex", gap: 1 }}>
-          {statuses.map((option) => (
+          {STATUSES.map((option) => (
             <Chip
               key={option}
               label={option}
-              onClick={() => setCurrentStatus(option)}
-              variant={option === currentStatus ? "filled" : "outlined"}
-              aria-pressed={option === currentStatus}
-            />
+              onClick={() => setMedia ({...media, status:option})}
+              variant={option === media.status ? "filled" : "outlined"}
+              aria-pressed={option === media.status}
+              />
+            
           ))}
         </Box>
 
         {/* heart button: toggles the like state */}
         <IconButton
-          onClick={() => setLike(!liked)}
-          aria-pressed={liked}
-          aria-label={liked ? "Remove from favourites" : "Add to favourites"}
+          onClick={() => setMedia({...media, liked: !media.liked})}
+          aria-pressed={media.liked}
+          aria-label={media.liked ? "Remove from favourites" : "Add to favourites"}
         >
-          {liked ? (
+          {media.liked ? (
             <FavoriteIcon sx={{ color: "primary.main" }} />
           ) : (
             <FavoriteBorderIcon sx={{ color: "primary.main" }} />
           )}
         </IconButton>
 
-        <button type="submit" disabled={!title || !selectedListId}>
+        <button type="submit" disabled={!media.title || !selectedListId}>
           Add
         </button>
       </Box>
