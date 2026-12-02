@@ -2,6 +2,7 @@ import { useState } from "react";
 import TextInput from "./TextInput";
 import { addMediaItem } from "../services/mediaService";
 import { searchBooks } from "../services/bookService";
+import { searchMovies, getMovie } from "../services/movieService";
 import IconButton from "@mui/material/IconButton";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
@@ -27,6 +28,8 @@ export default function AddMedia({
   const [selectedListId, setSelectedListId] = useState(defaultListId);
   // searchResults stores the array of books returned by the Open Library API
   const [searchResults, setSearchResults] = useState([]);
+  // movieResults stores the array of movies and tv shows by the OMDb Api
+  const [movieResults, setMovieResults] = useState([]);
   // like: true = favourite, false = not favourite
   const [liked, setLike] = useState(false);
   // the chosen status; starts as "Interested" so there is always a valid value
@@ -101,10 +104,21 @@ export default function AddMedia({
   }
 
   // API search handler: asks bookService for books matching the title
+  // the list the user has chosen in the dropdown
+  const selectedList = lists.find((list) => list.id === selectedListId);
+  // true if the chosen list is a "Movies & TV" list (chosen in AddListCard)
+  const isMovieList = selectedList?.get("mediaType") === "MovieTV";
+
+  // API search handler: asks movieService for a movie list, and bookService for a book list
   async function handleSearch() {
     try {
-      const foundBooks = await searchBooks(searchQuery);
-      setSearchResults(foundBooks);
+      if (isMovieList) {
+        const foundMovies = await searchMovies(searchQuery);
+        setMovieResults(foundMovies);
+      } else {
+        const foundBooks = await searchBooks(searchQuery);
+        setSearchResults(foundBooks);
+      }
     } catch (error) {
       alert(error.message);
     }
@@ -131,10 +145,43 @@ export default function AddMedia({
     setSearchResults([]);
   }
 
+  // runs when the user clicks a movie in the results: fills the form
+  async function handleSelectMovie(movie) {
+    setTitle(movie.Title);
+    setSearchQuery(movie.Title);
+    setYear(movie.Year);
+    // OMDb writes "N/A" when there is no poster
+    setPicture(movie.Poster !== "N/A" ? movie.Poster : "");
+    // OMDb says "movie" or "series". We save "Movie" or "TV", like in mediaConstants.js
+    setMediaType(movie.Type === "series" ? "TV" : "Movie");
+
+    // hides the search results
+    setMovieResults([]);
+
+    // the search does not include the director, so we ask OMDb for the whole movie
+    const fullMovie = await getMovie(movie.imdbID);
+    setCreator(
+      fullMovie.Director !== "N/A" ? fullMovie.Director : "director unknown",
+    );
+  }
+
   return (
     <form onSubmit={handleSubmit}>
       {/* Box stacks the fields vertically, with a gap between them */}
       <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+        {/* a select works with strings, so we store the list id */}
+        <select
+          value={selectedListId}
+          onChange={(event) => setSelectedListId(event.target.value)}
+        >
+          <option value="">Select a list</option>
+          {lists.map((item) => (
+            <option key={item.id} value={item.id}>
+              {item.get("name")}
+            </option>
+          ))}
+        </select>
+
         {/* title field and search button side by side */}
         <Box sx={{ display: "flex", gap: 1 }}>
           <TextInput
@@ -142,6 +189,7 @@ export default function AddMedia({
             onChange={(newValue) => {
               setSearchQuery(newValue);
               setSearchResults([]);
+              setMovieResults([]);
 
               if (title) {
                 setTitle("");
@@ -154,7 +202,7 @@ export default function AddMedia({
           <button
             type="button"
             onClick={handleSearch}
-            disabled={!searchQuery.trim()}
+            disabled={!searchQuery.trim() || !selectedListId}
           >
             Search
           </button>
@@ -216,6 +264,54 @@ export default function AddMedia({
           );
         })}
 
+        {/* one clickable row per movie or series found */}
+        {movieResults.map((movie) => (
+          <button
+            type="button" // so it does not submit the form
+            key={movie.imdbID} // unique id from OMDb, tells the movies apart
+            onClick={() => handleSelectMovie(movie)}
+            style={{
+              display: "flex",
+              alignItems: "center",
+              gap: 10,
+              textAlign: "left",
+            }}
+          >
+            {movie.Poster !== "N/A" ? (
+              <img
+                src={movie.Poster}
+                alt={movie.Title}
+                style={{
+                  width: 36,
+                  height: 54,
+                  objectFit: "cover",
+                  borderRadius: 4,
+                  flexShrink: 0,
+                }}
+              />
+            ) : (
+              <Box
+                sx={{
+                  width: 36,
+                  height: 54,
+                  borderRadius: "4px",
+                  bgcolor: "grey.main",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  flexShrink: 0,
+                }}
+              >
+                <ImageOutlinedIcon sx={{ fontSize: 18, color: "white" }} />
+              </Box>
+            )}
+            <span>
+              <strong>{movie.Title}</strong>
+              {movie.Year ? `, ${movie.Year}` : ""}
+            </span>
+          </button>
+        ))}
+
         {title && (
           <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
             {" "}
@@ -256,19 +352,6 @@ export default function AddMedia({
             </Box>
           </Box>
         )}
-
-        {/* a select works with strings, so we store the list id */}
-        <select
-          value={selectedListId}
-          onChange={(event) => setSelectedListId(event.target.value)}
-        >
-          <option value="">Select a list</option>
-          {lists.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.get("name")}
-            </option>
-          ))}
-        </select>
 
         {/* one chip per status: the chosen one is filled, the others outlined */}
         <Box sx={{ display: "flex", gap: 1 }}>
