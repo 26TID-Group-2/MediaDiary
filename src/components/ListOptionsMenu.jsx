@@ -3,7 +3,7 @@ import MenuItem from "@mui/material/MenuItem";
 import { useState } from "react";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import IconButton from "@mui/material/IconButton";
-import { renameList, deleteList } from "../services/listService";
+import { renameList, removeList } from "../services/listService";
 import Dialog from "@mui/material/Dialog";
 import DialogTitle from "@mui/material/DialogTitle";
 import DialogContent from "@mui/material/DialogContent";
@@ -11,11 +11,13 @@ import DialogActions from "@mui/material/DialogActions";
 import TextField from "@mui/material/TextField";
 import Button from "@mui/material/Button";
 import EditIcon from "@mui/icons-material/Edit";
-import DeleteIcon from "@mui/icons-material/Delete";
+// MUI's own name for this trash-can icon is "Delete".
+import RemoveIcon from "@mui/icons-material/Delete";
 import AddIcon from "@mui/icons-material/Add";
 import AddMediaDialog from "./AddMediaDialog";
 import useMenu from "../hooks/useMenu";
-import DialogContentText from "@mui/material/DialogContentText";
+import useRemove from "../hooks/useRemove";
+import ConfirmRemoveDialog from "./ConfirmRemoveDialog";
 
 export default function ListOptionsMenu({ list, lists, onAddMedia, setLists }) {
   const { menuAnchor, isMenuOpen, handleMenuOpen, handleMenuClose } = useMenu();
@@ -48,16 +50,19 @@ export default function ListOptionsMenu({ list, lists, onAddMedia, setLists }) {
     setConfirmationOpen(true);
   }
 
-  async function handleConfirmDelete() {
-    try {
-      await deleteList(list);
+  // useRemove does the database call and the error handling;
+  // we only say how the list of lists changes afterwards.
+  const { remove, isRemoving } = useRemove(removeList, (removedList) =>
+    setLists((prevLists) =>
+      prevLists.filter((each) => each.id !== removedList.id),
+    ),
+  );
 
-      setLists((prevLists) => prevLists.filter((each) => each.id !== list.id));
-
+  async function handleConfirmRemove() {
+    const isRemoved = await remove(list);
+    if (isRemoved) {
       setConfirmationOpen(false);
       handleMenuClose();
-    } catch (error) {
-      alert(error.message);
     }
   }
 
@@ -98,8 +103,8 @@ export default function ListOptionsMenu({ list, lists, onAddMedia, setLists }) {
           Rename list
         </MenuItem>
         <MenuItem onClick={handleConfirmationOpen}>
-          <DeleteIcon sx={{ mr: 1 }} />
-          Delete list
+          <RemoveIcon sx={{ mr: 1 }} />
+          Remove list
         </MenuItem>
       </Menu>
       {/* Popup for renaming the list */}
@@ -127,7 +132,12 @@ export default function ListOptionsMenu({ list, lists, onAddMedia, setLists }) {
 
         {/* Buttons at the bottom of the dialog */}
         <DialogActions>
-          <Button onClick={() => setRenameOpen(false)}>Cancel</Button>
+          <Button
+            onClick={() => setRenameOpen(false)}
+            sx={{ color: "primary.dark" }}
+          >
+            Cancel
+          </Button>
 
           <Button
             variant="contained"
@@ -145,21 +155,14 @@ export default function ListOptionsMenu({ list, lists, onAddMedia, setLists }) {
         defaultListId={list.id}
         onAddMedia={onAddMedia}
       />
-      <Dialog
+      <ConfirmRemoveDialog
         open={confirmationOpen}
-        onClose={() => setConfirmationOpen(false)}
-      >
-        <DialogTitle>Delete list?</DialogTitle>
-        <DialogContent>
-          <DialogContentText>"{name}" will be deleted.</DialogContentText>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setConfirmationOpen(false)}>Cancel</Button>
-          <Button color="error" onClick={handleConfirmDelete}>
-            Delete
-          </Button>
-        </DialogActions>
-      </Dialog>
+        title="Remove list?"
+        message={`"${name}" will be removed.`}
+        onCancel={() => setConfirmationOpen(false)}
+        onConfirm={handleConfirmRemove}
+        isRemoving={isRemoving}
+      />
     </>
   );
 }

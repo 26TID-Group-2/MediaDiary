@@ -22,7 +22,7 @@ export default function AddMediaModal({ lists, onMediaItemAdded }) {
           bottom: 24,
           right: 24,
           backgroundColor: "primary.main",
-          color: "#ffffff",
+          color: "common.white",
           "&:hover": {
             backgroundColor: "primary.dark",
           },

@@ -1,4 +1,3 @@
-import "./styling/App.css";
 import Home from "./pages/Home.jsx";
 import ListPage from "./pages/ListPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
@@ -132,7 +131,16 @@ function App() {
           path="/profile"
           element={<ProfilePage onLogout={handleLogout} />}
         />
-        <Route path="/friends" element={<FriendsPage />} />
+        <Route
+          path="/friends"
+          element={
+            <FriendsPage
+              mediaByList={mediaByList}
+              onLoadMedia={loadMedia}
+              lists={lists}
+            />
+          }
+        />
         <Route path="*" element={<Link to="/">No such page</Link>} />
       </Routes>
     </>

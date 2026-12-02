@@ -8,15 +8,19 @@ import { Link } from "react-router-dom";
 // It only shows what it is given: the items live in App (useMediaItems).
 export default function MediaList({
   list,
-  items,
-  lists, // all my lists: the choices for "Add to list"
+  items = [],
+  lists = [], // all my lists: the choices for "Add to list"
   layout = "scroll",
   onAddMedia,
   onSave,
   onRemove,
   setLists,
+  readOnly = false,
 }) {
-  const name = list.get("name") ?? "";
+  const name = list.get?.("name") ?? list.name ?? "";
+  // updated to support both Parse and plain objects
+  // (since getFollowingLists() Cloud Function returns plain JavaScript objects)
+
   return (
     <Box sx={{ mt: 4 }}>
       <Typography
@@ -34,12 +38,16 @@ export default function MediaList({
         {name}
       </Typography>
 
-      <ListOptionsMenu
-        list={list}
-        lists={lists}
-        onAddMedia={onAddMedia}
-        setLists={setLists}
-      />
+      {readOnly && <p>Created by {list.owner.username}</p>}
+
+      {!readOnly && (
+        <ListOptionsMenu
+          list={list}
+          lists={lists}
+          onAddMedia={onAddMedia}
+          setLists={setLists}
+        />
+      )}
 
       {items.length === 0 ? (
         <Typography sx={{ py: 2, color: "text.secondary" }}>
@@ -63,6 +71,7 @@ export default function MediaList({
                 onSave={onSave}
                 onRemove={onRemove}
                 onAddMedia={onAddMedia}
+                readOnly={readOnly}
               />
             </Box>
           ))}

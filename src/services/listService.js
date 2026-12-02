@@ -16,7 +16,7 @@ export async function loadSharedWithMe() {
     .include("list.owner") // and, through the list, who owns it
     .find();
 
-  // a list its owner has deleted leaves a membership pointing at nothing
+  // a list its owner has removed leaves a membership pointing at nothing
   return rows.filter((row) => row.get("list"));
 }
 
@@ -33,7 +33,10 @@ export async function addList(name, mediaType) {
   list.set("name", name);
   list.set("mediaType", mediaType);
   list.set("owner", currentUser);
-  list.setACL(new Parse.ACL(currentUser)); // only the owner, for now (who can read and modify the list)
+
+  const acl = new Parse.ACL(currentUser);
+  acl.setPublicReadAccess(true);
+  list.setACL(acl);
 
   return list.save();
 }
@@ -72,14 +75,14 @@ export async function shareList(list, username) {
   await Parse.Object.saveAll([list, ...mediaItems, member]);
 }
 
-// deletes my row; the ACLs on the list and its to-dos still name me
+// removes my row; the ACLs on the list and its to-dos still name me
 export async function leaveList(membership) {
   await membership.destroy();
 }
 
 // the owner removes the list, its tasks, and every membership on it
 // added from Mircea's code
-export async function deleteList(list) {
+export async function removeList(list) {
   const mediaItems = await new Parse.Query(MediaItem)
     .equalTo("list", list)
     .find();

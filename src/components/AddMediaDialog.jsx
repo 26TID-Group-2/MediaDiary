@@ -18,9 +18,7 @@ export default function AddMediaDialog({
         borderRadius: 1,
       }}
     >
-      <DialogTitle className="typography-title" color="primary">
-        Add New Media
-      </DialogTitle>
+      <DialogTitle>Add New Media</DialogTitle>
 
       <DialogContent>
         {" "}
