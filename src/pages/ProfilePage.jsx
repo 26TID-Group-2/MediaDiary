@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
@@ -54,9 +53,7 @@ export default function ProfilePage({ onLogout }) {
   }
 
   return (
-    <Container sx={{ py: 4, maxWidth: 480 }}>
-      <Link to="/">Back to My List</Link>
-
+    <Container sx={{ maxWidth: 480 }}>
       <Typography variant="h4" component="h1" sx={{ mt: 2 }}>
         My Profile
       </Typography>

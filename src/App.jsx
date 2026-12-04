@@ -92,7 +92,7 @@ function App() {
 
   return (
     <>
-      <NavAppBar onLogout={handleLogout} />
+      <NavAppBar />
 
       <Routes>
         <Route

@@ -25,18 +25,7 @@ export default function ListPage({
   }, [listId, onLoadMedia]);
 
   return (
-    <Container sx={{ py: 3 }}>
-      <Button
-        component={Link}
-        to={"/"}
-        startIcon={<KeyboardBackspaceIcon />}
-        color="primary"
-        size="large"
-        sx={{ textTransform: "none" }}
-      >
-        All lists
-      </Button>
-
+    <Container>
       {error ? (
         <p>{error}</p>
       ) : loading ? (
