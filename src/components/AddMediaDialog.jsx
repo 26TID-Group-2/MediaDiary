@@ -1,5 +1,5 @@
 import AddMedia from "./AddMedia";
-import { Dialog, DialogTitle, DialogContent } from "@mui/material";
+import { Dialog, DialogTitle } from "@mui/material";
 
 export default function AddMediaDialog({
   open,
@@ -10,28 +10,17 @@ export default function AddMediaDialog({
   onAddMedia,
 }) {
   return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      // targets the white box inside the modal
-      paperprops={{
-        borderRadius: 1,
-      }}
-    >
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="xs">
       <DialogTitle>Add New Media</DialogTitle>
 
-      <DialogContent>
-        {" "}
-        {/* renders the form inside, passing down the lists and the close function*/}
-        <AddMedia
-          lists={lists}
-          onClose={onClose}
-          onAddMediaItemAdded={onAddMedia}
-          defaultListId={defaultListId}
-          initialItem={initialItem}
-          onAddMedia={onAddMedia}
-        />
-      </DialogContent>
+      {/* AddMedia renders the form: the content, and the Cancel and Add buttons */}
+      <AddMedia
+        lists={lists}
+        onClose={onClose}
+        defaultListId={defaultListId}
+        initialItem={initialItem}
+        onAddMedia={onAddMedia}
+      />
     </Dialog>
   );
 }

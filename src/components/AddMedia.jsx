@@ -1,5 +1,4 @@
 import { useState } from "react";
-import TextInput from "./TextInput";
 import { addMediaItem } from "../services/mediaService";
 import { searchBooks } from "../services/bookService";
 import { searchMovies, getMovie } from "../services/movieService";
@@ -7,6 +6,18 @@ import IconButton from "@mui/material/IconButton";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import Chip from "@mui/material/Chip";
+import MediaPreview from "./MediaPreview";
+import Button from "@mui/material/Button";
+import TextField from "@mui/material/TextField";
+import MenuItem from "@mui/material/MenuItem";
+import Typography from "@mui/material/Typography";
+import DialogContent from "@mui/material/DialogContent";
+import DialogActions from "@mui/material/DialogActions";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
+import ListItemButton from "@mui/material/ListItemButton";
+import ListItemAvatar from "@mui/material/ListItemAvatar";
+import ListItemText from "@mui/material/ListItemText";
 import Box from "@mui/material/Box";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
 import {
@@ -16,6 +27,52 @@ import {
   unknownTypeInfo,
 } from "../models/mediaConstants";
 //const statuses = ["Interested", "In Progress", "Finished"]; // the possible statuses; it never changes, so it lives outside the component
+
+// One clickable row in the search results: a small cover, the title and some details.
+// Used for both books and movies.
+function ResultRow({ imageUrl, title, details, onClick }) {
+  return (
+    <ListItem disablePadding>
+      <ListItemButton onClick={onClick} sx={{ gap: 1.5 }}>
+        <ListItemAvatar sx={{ minWidth: 0 }}>
+          {imageUrl ? (
+            // alt="" because the title is written next to the cover
+            <img
+              src={imageUrl}
+              alt=""
+              style={{
+                width: 36,
+                height: 54,
+                objectFit: "cover",
+                borderRadius: 4,
+                display: "block",
+              }}
+            />
+          ) : (
+            <Box
+              sx={{
+                width: 36,
+                height: 54,
+                borderRadius: "4px",
+                bgcolor: "grey.main",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              <ImageOutlinedIcon sx={{ fontSize: 18, color: "common.white" }} />
+            </Box>
+          )}
+        </ListItemAvatar>
+        <ListItemText
+          primary={title}
+          secondary={details}
+          slotProps={{ primary: { sx: { fontWeight: 700 } } }}
+        />
+      </ListItemButton>
+    </ListItem>
+  );
+}
 
 const EMPTY_ITEM = {
   title: "",
@@ -34,6 +91,10 @@ export default function AddMedia({
   defaultListId,
 }) {
   const [media, setMedia] = useState(initialItem ?? EMPTY_ITEM);
+
+  // true when the item is already chosen (e.g. "Add to list" on a card),
+  // so there is nothing to search for
+  const hasInitialItem = Boolean(initialItem);
 
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -147,237 +208,179 @@ export default function AddMedia({
 
   return (
     <form onSubmit={handleSubmit}>
-      {/* Box stacks the fields vertically, with a gap between them */}
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-        {/* a select works with strings, so we store the list id */}
-        <select
-          value={selectedListId}
-          onChange={(event) => {
-            setSelectedListId(event.target.value);
-            // a new list may need a different API, so we clear the old results
-            setSearchResults([]);
-            setMovieResults([]);
-          }}
-        >
-          <option value="">Select a list</option>
-          {lists.map((item) => (
-            <option key={item.id} value={item.id}>
-              {item.get("name")}
-            </option>
-          ))}
-        </select>
-
-        {/* title field and search button side by side */}
-        <Box sx={{ display: "flex", gap: 1 }}>
-          <TextInput
-            value={searchQuery}
-            onChange={(newValue) => {
-              setSearchQuery(newValue);
+      <DialogContent>
+        {/* Box stacks the fields vertically, with a gap between them */}
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          {/* a select works with strings, so we store the list id */}
+          <TextField
+            select
+            fullWidth
+            label="Select a list"
+            value={selectedListId}
+            onChange={(event) => {
+              setSelectedListId(event.target.value);
+              // a new list may need a different API, so we clear the old results
               setSearchResults([]);
               setMovieResults([]);
-              //typing again clears the previous choice, but keeps status and liked
-              if (media.title) {
-                setMedia({
-                  ...media,
-                  title: "",
-                  creator: [],
-                  releaseYear: "",
-                  pictureUrl: "",
-                });
-              }
             }}
-          />
-          <button
-            type="button"
-            onClick={handleSearch}
-            disabled={!searchQuery.trim() || !selectedListId}
           >
-            Search
-          </button>
-        </Box>
+            {lists.map((item) => (
+              <MenuItem key={item.id} value={item.id}>
+                {item.get("name")}
+              </MenuItem>
+            ))}
+          </TextField>
 
-        {/* one clickable row per book found */}
-        {searchResults.map((book) => {
-          const coverUrl = getCoverUrl(book.cover_i);
+          {/* title field and search button side by side (not needed when the item is already chosen) */}
+          {!hasInitialItem && (
+            <Box sx={{ display: "flex", gap: 1 }}>
+              <TextField
+                fullWidth
+                label="Title"
+                // Disabled until a list is chosen: the list decides if we search for books or movies
+                disabled={!selectedListId}
+                value={searchQuery}
+                // Enter searches, instead of trying to submit the whole form.
+                // Once an item is chosen, Enter submits the form (adds the item) as usual.
+                onKeyDown={(event) => {
+                  if (event.key !== "Enter" || media.title) return;
+                  event.preventDefault();
+                  if (searchQuery.trim() && selectedListId) handleSearch();
+                }}
+                onChange={(event) => {
+                  setSearchQuery(event.target.value);
+                  setSearchResults([]);
+                  setMovieResults([]);
+                  //typing again clears the previous choice, but keeps status and liked
+                  if (media.title) {
+                    setMedia({
+                      ...media,
+                      title: "",
+                      creator: [],
+                      releaseYear: "",
+                      pictureUrl: "",
+                    });
+                  }
+                }}
+              />
+              <Button
+                type="button"
+                variant="outlined"
+                onClick={handleSearch}
+                disabled={!searchQuery.trim() || !selectedListId}
+              >
+                Search
+              </Button>
+            </Box>
+          )}
 
-          return (
-            <button
-              type="button" // so it does not submit the form
-              key={book.key} // unique id from Open Library, tells the books apart
-              onClick={() => handleSelectBook(book)}
-              style={{
-                display: "flex",
-                alignItems: "center",
-                gap: 10,
-                textAlign: "left",
-              }}
-            >
-              {coverUrl ? (
-                <img
-                  src={coverUrl}
-                  alt={book.title}
-                  style={{
-                    width: 36,
-                    height: 54,
-                    objectFit: "cover",
-                    borderRadius: 4,
-                    flexShrink: 0,
-                  }}
-                />
-              ) : (
-                <Box
-                  sx={{
-                    width: 36,
-                    height: 54,
-                    borderRadius: "4px",
-                    bgcolor: "grey.main",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    flexShrink: 0,
-                  }}
-                >
-                  <ImageOutlinedIcon
-                    sx={{ fontSize: 18, color: "common.white" }}
+          {/* one clickable row per book or movie found */}
+          {!hasInitialItem &&
+            (searchResults.length > 0 || movieResults.length > 0) && (
+              <List disablePadding>
+                {searchResults.map((book) => (
+                  <ResultRow
+                    key={book.key} // unique id from Open Library, tells the books apart
+                    imageUrl={getCoverUrl(book.cover_i)}
+                    title={book.title}
+                    details={[
+                      book.author_name?.join(", ") || "author unknown",
+                      book.first_publish_year,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                    onClick={() => handleSelectBook(book)}
                   />
-                </Box>
-              )}
-
-              <span>
-                <strong>{book.title}</strong>
-                {" - "}
-                {book.author_name?.join(", ") || "author unknown"}
-                {book.first_publish_year ? `, ${book.first_publish_year}` : ""}
-              </span>
-            </button>
-          );
-        })}
-
-        {/* one clickable row per movie or series found */}
-        {movieResults.map((movie) => (
-          <button
-            type="button" // so it does not submit the form
-            key={movie.imdbID} // unique id from OMDb, tells the movies apart
-            onClick={() => handleSelectMovie(movie)}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              textAlign: "left",
-            }}
-          >
-            {movie.Poster !== "N/A" ? (
-              <img
-                src={movie.Poster}
-                alt={movie.Title}
-                style={{
-                  width: 36,
-                  height: 54,
-                  objectFit: "cover",
-                  borderRadius: 4,
-                  flexShrink: 0,
-                }}
-              />
-            ) : (
-              <Box
-                sx={{
-                  width: 36,
-                  height: 54,
-                  borderRadius: "4px",
-                  bgcolor: "grey.main",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <ImageOutlinedIcon
-                  sx={{ fontSize: 18, color: "common.white" }}
-                />
-              </Box>
+                ))}
+                {movieResults.map((movie) => (
+                  <ResultRow
+                    key={movie.imdbID} // unique id from OMDb, tells the movies apart
+                    imageUrl={movie.Poster !== "N/A" ? movie.Poster : ""}
+                    title={movie.Title}
+                    details={movie.Year}
+                    onClick={() => handleSelectMovie(movie)}
+                  />
+                ))}
+              </List>
             )}
-            <span>
-              <strong>{movie.Title}</strong>
-              {movie.Year ? `, ${movie.Year}` : ""}
-            </span>
-          </button>
-        ))}
 
-        {media.title && (
-          <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
-            {" "}
-            {/* shows default image when cover picture is undefined */}
-            {media.pictureUrl ? (
-              <img
-                src={media.pictureUrl}
-                alt={media.title || "Book cover"}
-                style={{
-                  width: 64,
-                  height: 96,
-                  objectFit: "cover",
-                  borderRadius: 6,
-                }}
-              />
-            ) : (
-              <Box
-                sx={{
-                  width: 64,
-                  height: 96,
-                  borderRadius: "6px",
-                  bgcolor: "grey.main",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  flexShrink: 0,
-                }}
-              >
-                <ImageOutlinedIcon
-                  sx={{ fontSize: 32, color: "common.white" }}
-                />
-              </Box>
-            )}
-            <Box>
-              <div>
-                <strong>{media.title}</strong>
-              </div>
-              <div>{media.creator.join(",") || "author unknow"}</div>
-              {media.releaseYear && <div>{media.releaseYear}</div>}
+          {media.title && (
+            <MediaPreview
+              title={media.title}
+              creator={media.creator}
+              releaseYear={media.releaseYear}
+              pictureUrl={media.pictureUrl}
+              type={media.type}
+            />
+          )}
+
+          {/* one chip per status: the chosen one is filled and purple, the others outlined */}
+          <Box>
+            <Typography
+              variant="subtitle2"
+              sx={{ mb: 1 }}
+              id="add-status-label"
+            >
+              Status
+            </Typography>
+            <Box
+              role="group"
+              aria-labelledby="add-status-label"
+              sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}
+            >
+              {STATUSES.map((option) => {
+                const isSelected = option === media.status;
+                return (
+                  <Chip
+                    key={option}
+                    label={option}
+                    clickable
+                    color={isSelected ? "primary" : "default"}
+                    variant={isSelected ? "filled" : "outlined"}
+                    aria-pressed={isSelected}
+                    onClick={() => setMedia({ ...media, status: option })}
+                  />
+                );
+              })}
             </Box>
           </Box>
-        )}
 
-        {/* one chip per status: the chosen one is filled, the others outlined */}
-        <Box sx={{ display: "flex", gap: 1 }}>
-          {STATUSES.map((option) => (
-            <Chip
-              key={option}
-              label={option}
-              onClick={() => setMedia({ ...media, status: option })}
-              variant={option === media.status ? "filled" : "outlined"}
-              aria-pressed={option === media.status}
-            />
-          ))}
+          {/* heart button: toggles the like state */}
+          <Box>
+            <IconButton
+              onClick={() => setMedia({ ...media, liked: !media.liked })}
+              aria-pressed={media.liked}
+              aria-label={
+                media.liked ? "Remove from favourites" : "Add to favourites"
+              }
+            >
+              {media.liked ? (
+                <FavoriteIcon sx={{ color: "primary.main" }} />
+              ) : (
+                <FavoriteBorderIcon sx={{ color: "primary.main" }} />
+              )}
+            </IconButton>
+          </Box>
         </Box>
+      </DialogContent>
 
-        {/* heart button: toggles the like state */}
-        <IconButton
-          onClick={() => setMedia({ ...media, liked: !media.liked })}
-          aria-pressed={media.liked}
-          aria-label={
-            media.liked ? "Remove from favourites" : "Add to favourites"
-          }
+      {/* The buttons at the bottom of the dialog */}
+      <DialogActions>
+        <Button onClick={onClose} sx={{ color: "primary.dark" }}>
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          variant="contained"
+          disabled={!media.title || !selectedListId}
+          sx={{
+            bgcolor: "primary.main", //Purple button
+            "&:hover": { bgcolor: "primary.dark" }, //Darker purple when hovered
+          }}
         >
-          {media.liked ? (
-            <FavoriteIcon sx={{ color: "primary.main" }} />
-          ) : (
-            <FavoriteBorderIcon sx={{ color: "primary.main" }} />
-          )}
-        </IconButton>
-
-        <button type="submit" disabled={!media.title || !selectedListId}>
           Add
-        </button>
-      </Box>
+        </Button>
+      </DialogActions>
     </form>
   );
 }

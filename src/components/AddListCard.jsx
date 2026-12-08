@@ -170,17 +170,6 @@ export default function AddListCard({ onAddList }) {
               label="List name" //The label above the field
               value={name}
               onChange={(event) => setName(event.target.value)}
-              //Without this, MUI colours the field blue when it is selected.
-              //These lines make the label and the border purple instead.
-              sx={{
-                //The label, when the field is selected
-                "& label.Mui-focused": { color: "primary.main" },
-                //The border, when the field is selected
-                "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
-                  {
-                    borderColor: "primary.main",
-                  },
-              }}
             />
             <Typography
               id="media-type-label"

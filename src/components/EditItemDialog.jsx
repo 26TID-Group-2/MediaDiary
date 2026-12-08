@@ -7,18 +7,18 @@ import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import Checkbox from "@mui/material/Checkbox";
+import IconButton from "@mui/material/IconButton";
 import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
 import FavoriteIcon from "@mui/icons-material/Favorite";
 import ConfirmRemoveDialog from "./ConfirmRemoveDialog";
-import { STATUSES, typeInfo, unknownTypeInfo } from "../models/mediaConstants";
+import MediaPreview from "./MediaPreview";
+import { STATUSES } from "../models/mediaConstants";
 
 // Edit one item: its status and whether it was liked, or remove it.
 // This component is only rendered while it is open (MediaCard decides that),
 // so the draft state below starts fresh from the item every time.
 export default function EditItemDialog({ item, onClose, onSave, onRemove }) {
-  const { title, type, creator, releaseYear } = item;
-  const { label: typeLabel } = typeInfo[type] ?? unknownTypeInfo;
+  const { title, type, creator, releaseYear, pictureUrl } = item;
 
   // The draft: changes only become real when the user presses Save.
   const [selectedStatus, setSelectedStatus] = useState(item.status);
@@ -47,48 +47,17 @@ export default function EditItemDialog({ item, onClose, onSave, onRemove }) {
         fullWidth
         maxWidth="xs"
       >
-        <DialogTitle id="edit-item-title">
-          Edit item
-        </DialogTitle>
+        <DialogTitle id="edit-item-title">Edit item</DialogTitle>
 
         <DialogContent>
-          {/* Title and heart on one row */}
-          <Box
-            sx={{
-              display: "flex",
-              justifyContent: "space-between",
-              alignItems: "center",
-              gap: 1,
-            }}
-          >
-            <Typography
-              variant="h6"
-              component="h3"
-              sx={{ color: "primary.dark", minWidth: 0 }}
-            >
-              {title}
-            </Typography>
-
-            <Checkbox
-              edge="end"
-              checked={Boolean(selectedLiked)}
-              onChange={(e) => setSelectedLiked(e.target.checked)}
-              icon={<FavoriteBorderIcon />}
-              checkedIcon={<FavoriteIcon />}
-              inputProps={{ "aria-label": "Liked" }}
-              sx={{
-                color: "primary.main",
-                "&.Mui-checked": { color: "primary.main" },
-              }}
-            />
-          </Box>
-
-          {/* The same details as on the card */}
-          <Typography variant="body2" sx={{ color: "text.secondary" }}>
-            {[typeLabel, creator.join(", "), releaseYear]
-              .filter(Boolean)
-              .join(" · ")}
-          </Typography>
+          {/* The item, shown the same way as in the add dialog */}
+          <MediaPreview
+            title={title}
+            creator={creator}
+            releaseYear={releaseYear}
+            pictureUrl={pictureUrl}
+            type={type}
+          />
 
           {/* Status chips */}
           <Typography
@@ -119,11 +88,28 @@ export default function EditItemDialog({ item, onClose, onSave, onRemove }) {
             })}
           </Box>
 
+          {/* heart button: toggles the like state, saved with "Save changes" */}
+          <Box sx={{ mt: 2 }}>
+            <IconButton
+              onClick={() => setSelectedLiked(!selectedLiked)}
+              aria-pressed={Boolean(selectedLiked)}
+              aria-label={
+                selectedLiked ? "Remove from favourites" : "Add to favourites"
+              }
+            >
+              {selectedLiked ? (
+                <FavoriteIcon sx={{ color: "primary.main" }} />
+              ) : (
+                <FavoriteBorderIcon sx={{ color: "primary.main" }} />
+              )}
+            </IconButton>
+          </Box>
+
           <Button
             color="error"
             variant="outlined"
             onClick={() => setIsConfirmOpen(true)}
-            sx={{ mt: 4 }}
+            sx={{ mt: 2 }}
           >
             Remove from list
           </Button>
