@@ -1,11 +1,10 @@
 import SharedListRow from "../components/SharedListRow.jsx";
 import AddListCard from "../components/AddListCard.jsx";
-import { Box } from "@mui/material";
+import MediaList from "../components/MediaList.jsx";
 
 import Container from "@mui/material/Container";
 import Typography from "@mui/material/Typography";
-import MediaList from "../components/MediaList.jsx";
-import AddMediaModal from "../components/AddMediaModal.jsx";
+import Box from "@mui/material/Box";
 
 // the home page: every list, by name, each one a link to its own page
 export default function Home({
@@ -20,7 +19,7 @@ export default function Home({
   setLists,
 }) {
   return (
-    <Container sx={{ py: 4 }}>
+    <Container sx={{ pt: 4, pb: 12 }}>
       <Typography variant="h4" component="h1">
         My lists
       </Typography>
@@ -58,9 +57,6 @@ export default function Home({
       <Box sx={{ mt: 4 }}>
         <AddListCard onAddList={onAddList} />
       </Box>
-
-      {/* The floating + button in the bottom right corner, for adding media to a list */}
-      <AddMediaModal lists={lists} onMediaItemAdded={onAddMedia} />
     </Container>
   );
 }

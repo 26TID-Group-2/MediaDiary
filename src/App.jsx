@@ -1,11 +1,12 @@
+import { Link, Route, Routes } from "react-router-dom";
+import { useEffect, useState } from "react";
+
 import Home from "./pages/Home.jsx";
 import ListPage from "./pages/ListPage.jsx";
 import ProfilePage from "./pages/ProfilePage.jsx";
 import FriendsPage from "./pages/FriendsPage.jsx";
-import { Link, Route, Routes } from "react-router-dom";
-import { useEffect, useState } from "react";
-
 import AuthPage from "./pages/AuthPage.jsx";
+
 import { currentUser, logOut } from "./services/authService.js";
 import {
   loadMyLists,
@@ -14,9 +15,9 @@ import {
   shareList,
   leaveList,
 } from "./services/listService.js";
+import { useMediaItems } from "./hooks/useMediaItems.js";
 
 import NavAppBar from "./components/NavAppBar.jsx";
-import { useMediaItems } from "./hooks/useMediaItems.js";
 
 function App() {
   const [user, setUser] = useState(currentUser());
@@ -92,8 +93,7 @@ function App() {
 
   return (
     <>
-      <NavAppBar />
-
+      <NavAppBar lists={lists} onMediaItemAdded={handleAddMedia} />
       <Routes>
         <Route
           path="/"

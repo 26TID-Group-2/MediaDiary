@@ -1,16 +1,18 @@
-import Container from "@mui/material/Container";
-import Typography from "@mui/material/Typography";
-import Box from "@mui/material/Box";
-import ClearIcon from "@mui/icons-material/Clear";
-import IconButton from "@mui/material/IconButton";
+import { useState, useEffect } from "react";
+
 import MediaList from "../components/MediaList";
+import AddFriendForm from "../components/AddFriendForm.jsx";
 import {
   followUser,
   getFollowing,
   getFollowingLists,
 } from "../services/followService.js";
-import { useState, useEffect } from "react";
-import AddFriendForm from "../components/AddFriendForm.jsx";
+
+import Container from "@mui/material/Container";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
+import IconButton from "@mui/material/IconButton";
+import ClearIcon from "@mui/icons-material/Clear";
 
 export default function FriendsPage({ mediaByList, onLoadMedia, lists }) {
   const [following, setFollowing] = useState([]);
@@ -48,7 +50,7 @@ export default function FriendsPage({ mediaByList, onLoadMedia, lists }) {
   }
 
   return (
-    <Container sx={{ py: 4 }}>
+    <Container sx={{ pt: 4, pb: 12 }}>
       <Typography variant="h4" component="h1">
         Friends
       </Typography>

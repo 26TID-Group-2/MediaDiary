@@ -1,31 +1,43 @@
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+
+import AddMediaDialog from "./AddMediaDialog";
+
+// MUI components
 import AppBar from "@mui/material/AppBar";
 import Toolbar from "@mui/material/Toolbar";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
-import Box from "@mui/material/Box";
-import Tabs from "@mui/material/Tabs";
-import Tab from "@mui/material/Tab";
+import Paper from "@mui/material/Paper";
+import BottomNavigation from "@mui/material/BottomNavigation";
+import BottomNavigationAction from "@mui/material/BottomNavigationAction";
+import Fab from "@mui/material/Fab";
+// MUI icons
 import AccountCircleIcon from "@mui/icons-material/AccountCircle";
 import CloseIcon from "@mui/icons-material/Close";
+import AddIcon from "@mui/icons-material/Add";
 
-import { Link, useLocation, useNavigate } from "react-router-dom";
-
-export default function NavAppBar() {
+export default function NavAppBar({ lists, onMediaItemAdded }) {
   const location = useLocation();
   const navigate = useNavigate();
+  const [value, setValue] = useState(0);
+  const [open, setOpen] = useState(false);
 
   const isProfilePage = location.pathname === "/profile";
 
   return (
-    <Box>
-      <AppBar position="static">
-        <Toolbar variant="dense">
+    <>
+      {/*  */}
+      {/* Top app bar */}
+      {/*  */}
+      <AppBar position="fixed">
+        <Toolbar>
           <Typography
             variant="h6"
             component={Link}
             to="/"
             sx={{
-              color: "inherit",
+              color: "primary",
               textDecoration: "none",
               fontFamily: (theme) => theme.typography.h4.fontFamily,
               fontWeight: 600,
@@ -33,8 +45,10 @@ export default function NavAppBar() {
           >
             Media Diary
           </Typography>
+
+          {/* Open and close profile page */}
           <IconButton
-            color="inherit"
+            color="primary"
             edge="end"
             sx={{ ml: "auto" }}
             aria-label={isProfilePage ? "Close profile" : "Open profile"}
@@ -46,41 +60,68 @@ export default function NavAppBar() {
           </IconButton>
         </Toolbar>
       </AppBar>
-      {!isProfilePage && (
-        <Tabs
-          value={location.pathname}
-          textColor="inherit"
-          sx={{
-            px: 2,
-            my: 1,
-            minHeight: 36,
 
-            "& .MuiTabs-indicator": {
-              // backgroundColor: "white",
-              height: 2,
-            },
+      {/* spacer in the height of the app bar to adjust where page content starts */}
+      <Toolbar />
 
-            "& .MuiTab-root": {
-              color: "inherit",
-              opacity: 1,
-              textTransform: "none",
-              minHeight: 36,
-              minWidth: 0,
-              padding: "6px 0",
-              marginRight: 3,
-            },
+      {/*  */}
+      {/* Bottom navigation bar */}
+      {/*  */}
+      <Paper
+        sx={{
+          position: "fixed",
+          bottom: 0,
+          left: 0,
+          right: 0,
+          zIndex: (theme) => theme.zIndex.appBar,
+        }}
+        elevation={3}
+      >
+        <BottomNavigation
+          showLabels
+          value={value}
+          onChange={(event, newValue) => {
+            setValue(newValue);
           }}
         >
-          <Tab label="My Lists" component={Link} to="/" value="/" />
+          <BottomNavigationAction
+            label="My Lists"
+            component={Link}
+            to="/"
+            value="/"
+          />
 
-          <Tab
-            label="Friends' Lists"
+          <BottomNavigationAction
+            label="Friends"
             component={Link}
             to="/friends"
             value="/friends"
           />
-        </Tabs>
-      )}
-    </Box>
+        </BottomNavigation>
+        <Fab
+          aria-label="Add media"
+          onClick={() => setOpen(true)}
+          sx={{
+            position: "absolute",
+            top: -28,
+            left: "50%",
+            transform: "translateX(-50%)",
+            backgroundColor: "primary.main",
+            color: "background.default",
+            "&:hover": {
+              backgroundColor: "primary.dark",
+            },
+          }}
+        >
+          <AddIcon />
+        </Fab>
+        <AddMediaDialog
+          open={open}
+          onClose={() => setOpen(false)}
+          lists={lists}
+          onAddMedia={onMediaItemAdded}
+        />
+      </Paper>
+    </>
   );
 }
