@@ -11,10 +11,23 @@ import {
 } from "../services/followService.js";
 import { useState, useEffect } from "react";
 import AddFriendForm from "../components/AddFriendForm.jsx";
+import useRemove from "../hooks/useRemove";
+import { unfollowUser } from "../services/followService";
 
 export default function FriendsPage({ mediaByList, onLoadMedia, lists }) {
   const [following, setFollowing] = useState([]);
   const [followingLists, setFollowingLists] = useState([]);
+
+  const { remove: handleUnfollow, isRemoving } = useRemove(
+    unfollowUser,
+    (userId) => {
+      setFollowing((previous) => previous.filter((user) => user.id !== userId));
+
+      setFollowingLists((previous) =>
+        previous.filter((list) => list.owner.id !== userId),
+      );
+    },
+  );
 
   useEffect(() => {
     async function loadFollowing() {
@@ -68,13 +81,25 @@ export default function FriendsPage({ mediaByList, onLoadMedia, lists }) {
         </Typography>
 
         {following.map((user) => (
-          <p key={user.id}>
-            {user.username}{" "}
-            <IconButton>
+          <Box
+            key={user.id}
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 2,
+              mt: 2,
+            }}
+          >
+            <Typography>{user.username}</Typography>
+            <IconButton
+              variant="outlined"
+              onClick={() => handleUnfollow(user.id)}
+              disabled={isRemoving}
+            >
               {" "}
               <ClearIcon size="xs" />{" "}
             </IconButton>
-          </p>
+          </Box>
         ))}
       </Box>
 
