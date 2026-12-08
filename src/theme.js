@@ -57,6 +57,19 @@ const theme = createTheme({
   },
   //Changes to how specific MUI components look, everywhere in the app.
   components: {
+    //Text fields: without this, MUI colours a field blue when it is selected.
+    //These rules make the label and the border purple instead.
+    MuiTextField: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          //The label, when the field is selected
+          "& label.Mui-focused": { color: theme.palette.primary.main },
+          //The border, when the field is selected
+          "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline":
+            { borderColor: theme.palette.primary.main },
+        }),
+      },
+    },
     //The heading of every dialog (pop-up window): heading font, in our purple.
     MuiDialogTitle: {
       styleOverrides: {
