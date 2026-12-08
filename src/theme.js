@@ -33,13 +33,16 @@ const theme = createTheme({
     },
     background: {
       default: "#F3EFFB",
-      paper: "#FFFFFF",
+      paper: "#FEFDFF",
+      navigation: "#DFD7EF",
     },
     //Greys: main is the cover placeholder on the cards, light is for disabled things.
     grey: {
       main: "#5F5F6B",
       light: "#DBDADA",
     },
+
+    divider: "#CFC2E8",
   },
   typography: {
     //Font - all text should in our app be Roboto font. sans-serif is a backup font - If roboto can't be loaded for some reason, the browser uses a similiar font instead.
@@ -64,6 +67,28 @@ const theme = createTheme({
           fontFamily: headingFontFamily,
           fontWeight: 600,
           color: theme.palette.primary.main,
+        }),
+      },
+    },
+    MuiAppBar: {
+      defaultProps: {
+        elevation: 0,
+      },
+      styleOverrides: {
+        root: ({ theme }) => ({
+          backgroundColor: theme.palette.background.navigation,
+          backgroundImage: "none",
+          color: theme.palette.text.primary,
+          borderBottom: `1px solid ${theme.palette.divider}`,
+        }),
+      },
+    },
+
+    MuiBottomNavigation: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          backgroundColor: theme.palette.background.navigation,
+          borderTop: `1px solid ${theme.palette.divider}`,
         }),
       },
     },
