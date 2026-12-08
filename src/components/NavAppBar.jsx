@@ -37,10 +37,14 @@ export default function NavAppBar({ lists, onMediaItemAdded }) {
             component={Link}
             to="/"
             sx={{
-              color: "primary",
+              color: "primary.main",
               textDecoration: "none",
               fontFamily: (theme) => theme.typography.h4.fontFamily,
               fontWeight: 600,
+              "&:hover, &:active, &:visited": {
+                color: "primary.main",
+                textDecoration: "none",
+              },
             }}
           >
             Media Diary
