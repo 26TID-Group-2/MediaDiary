@@ -7,14 +7,12 @@ import Button from "@mui/material/Button";
 import Chip from "@mui/material/Chip";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
-import IconButton from "@mui/material/IconButton";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import FavoriteIcon from "@mui/icons-material/Favorite";
 import ConfirmRemoveDialog from "./ConfirmRemoveDialog";
 import MediaPreview from "./MediaPreview";
+import OpinionPicker from "./OpinionPicker";
 import { STATUSES } from "../models/mediaConstants";
 
-// Edit one item: its status and whether it was liked, or remove it.
+// Edit one item: its status and opinion, or remove it.
 // This component is only rendered while it is open (MediaCard decides that),
 // so the draft state below starts fresh from the item every time.
 export default function EditItemDialog({ item, onClose, onSave, onRemove }) {
@@ -22,13 +20,13 @@ export default function EditItemDialog({ item, onClose, onSave, onRemove }) {
 
   // The draft: changes only become real when the user presses Save.
   const [selectedStatus, setSelectedStatus] = useState(item.status);
-  const [selectedLiked, setSelectedLiked] = useState(item.liked);
+  const [selectedOpinion, setSelectedOpinion] = useState(item.opinion);
 
   // Controls smaller "are you sure?" dialog.
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
   function handleSave() {
-    onSave({ status: selectedStatus, liked: selectedLiked });
+    onSave({ status: selectedStatus, opinion: selectedOpinion });
     onClose();
   }
 
@@ -88,21 +86,12 @@ export default function EditItemDialog({ item, onClose, onSave, onRemove }) {
             })}
           </Box>
 
-          {/* heart button: toggles the like state, saved with "Save changes" */}
-          <Box sx={{ mt: 2 }}>
-            <IconButton
-              onClick={() => setSelectedLiked(!selectedLiked)}
-              aria-pressed={Boolean(selectedLiked)}
-              aria-label={
-                selectedLiked ? "Remove from favourites" : "Add to favourites"
-              }
-            >
-              {selectedLiked ? (
-                <FavoriteIcon sx={{ color: "primary.main" }} />
-              ) : (
-                <FavoriteBorderIcon sx={{ color: "primary.main" }} />
-              )}
-            </IconButton>
+          {/* the opinion is saved with "Save changes" */}
+          <Box sx={{ mt: 3 }}>
+            <OpinionPicker
+              value={selectedOpinion}
+              onChange={setSelectedOpinion}
+            />
           </Box>
 
           <Button

@@ -2,11 +2,9 @@ import { useState } from "react";
 import { addMediaItem } from "../services/mediaService";
 import { searchBooks } from "../services/bookService";
 import { searchMovies, getMovie } from "../services/movieService";
-import IconButton from "@mui/material/IconButton";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import FavoriteIcon from "@mui/icons-material/Favorite";
 import Chip from "@mui/material/Chip";
 import MediaPreview from "./MediaPreview";
+import OpinionPicker from "./OpinionPicker";
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
 import MenuItem from "@mui/material/MenuItem";
@@ -81,7 +79,7 @@ const EMPTY_ITEM = {
   pictureUrl: "",
   releaseYear: "",
   status: STATUSES[0],
-  liked: false,
+  opinion: "",
 };
 export default function AddMedia({
   lists,
@@ -251,7 +249,7 @@ export default function AddMedia({
                   setSearchQuery(event.target.value);
                   setSearchResults([]);
                   setMovieResults([]);
-                  //typing again clears the previous choice, but keeps status and liked
+                  //typing again clears the previous choice, but keeps status and opinion
                   if (media.title) {
                     setMedia({
                       ...media,
@@ -345,22 +343,10 @@ export default function AddMedia({
             </Box>
           </Box>
 
-          {/* heart button: toggles the like state */}
-          <Box>
-            <IconButton
-              onClick={() => setMedia({ ...media, liked: !media.liked })}
-              aria-pressed={media.liked}
-              aria-label={
-                media.liked ? "Remove from favourites" : "Add to favourites"
-              }
-            >
-              {media.liked ? (
-                <FavoriteIcon sx={{ color: "primary.main" }} />
-              ) : (
-                <FavoriteBorderIcon sx={{ color: "primary.main" }} />
-              )}
-            </IconButton>
-          </Box>
+          <OpinionPicker
+            value={media.opinion}
+            onChange={(opinion) => setMedia({ ...media, opinion })}
+          />
         </Box>
       </DialogContent>
 

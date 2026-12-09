@@ -23,7 +23,7 @@ function toPlainMediaItem(parseObject) {
     pictureUrl: parseObject.get("pictureUrl"),
     releaseYear: parseObject.get("releaseYear"),
     status: parseObject.get("status"),
-    liked: parseObject.get("liked"),
+    opinion: parseObject.get("opinion") ?? "",
     listId: list ? list.id : null,
     canWrite: canWrite(parseObject),
   };
@@ -40,7 +40,7 @@ export async function fetchMediaItems(listId) {
 
 export async function addMediaItem(
   listId,
-  { title, creator, type, pictureUrl, releaseYear, status, liked },
+  { title, creator, type, pictureUrl, releaseYear, status, opinion },
 ) {
   const item = new MediaItem();
   item.set("list", List.createWithoutData(listId));
@@ -50,7 +50,7 @@ export async function addMediaItem(
   item.set("pictureUrl", pictureUrl);
   item.set("releaseYear", releaseYear);
   item.set("status", status);
-  item.set("liked", liked);
+  item.set("opinion", opinion);
 
   // TODO(ACL): needs the group's decision on list permissions
   // (owner / contributor / follower) before this can be set correctly.
@@ -59,10 +59,10 @@ export async function addMediaItem(
   return toPlainMediaItem(await item.save());
 }
 
-export async function updateMediaItem(id, { status, liked }) {
+export async function updateMediaItem(id, { status, opinion }) {
   const item = MediaItem.createWithoutData(id);
   if (status !== undefined) item.set("status", status);
-  if (liked !== undefined) item.set("liked", liked);
+  if (opinion !== undefined) item.set("opinion", opinion);
   await item.save();
 }
 
@@ -70,4 +70,3 @@ export async function removeMediaItem(id) {
   // we only have the id, so we build a stand-in object pointing at that row
   await MediaItem.createWithoutData(id).destroy();
 }
-

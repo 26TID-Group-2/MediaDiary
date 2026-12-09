@@ -10,19 +10,21 @@ import Typography from "@mui/material/Typography";
 import Chip from "@mui/material/Chip";
 import IconButton from "@mui/material/IconButton";
 import ImageOutlinedIcon from "@mui/icons-material/ImageOutlined";
-import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
-import FavoriteIcon from "@mui/icons-material/Favorite";
 import MoreHorizIcon from "@mui/icons-material/MoreHoriz";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
 import Tooltip from "@mui/material/Tooltip";
 import EditItemDialog from "./EditItemDialog";
 import AddMediaDialog from "./AddMediaDialog";
-import { typeInfo, unknownTypeInfo } from "../models/mediaConstants";
+import {
+  typeInfo,
+  unknownTypeInfo,
+  opinionInfo,
+} from "../models/mediaConstants";
 import useMenu from "../hooks/useMenu";
 
 // The card gets ONE item and shows it.
-// It does not own the item's data: status and liked come straight from
+// It does not own the item's data: status and opinion come straight from
 // the item, and changes go UP through onSave / onRemove.
 function MediaCard({
   item,
@@ -32,12 +34,16 @@ function MediaCard({
   onAddMedia,
   readOnly = "false",
 }) {
-  const { title, type, creator, releaseYear, status, liked, pictureUrl } = item;
+  const { title, type, creator, releaseYear, status, opinion, pictureUrl } =
+    item;
 
   const { menuAnchor, isMenuOpen, handleMenuOpen, handleMenuClose } = useMenu();
 
   const { icon: TypeIcon, label: typeLabel } =
     typeInfo[type] ?? unknownTypeInfo;
+
+  // undefined when the item has no opinion
+  const OpinionIcon = opinionInfo[opinion]?.selectedIcon;
 
   // Only state about how the card LOOKS is kept here:
   const [isEditOpen, setIsEditOpen] = useState(false); // is the edit dialog open?
@@ -84,8 +90,7 @@ function MediaCard({
       )}
 
       <CardContent>
-        {/* TOP ROW: text on the left, heart on the right.
-        justifyContent: "space-between" pushes them apart. */}
+        {/* TOP ROW: the text. */}
         <Box sx={{ display: "flex", justifyContent: "space-between" }}>
           <Box sx={{ minWidth: 0, flex: 1 }}>
             {/* Left side: icon + title, and creator + year below. */}
@@ -119,22 +124,9 @@ function MediaCard({
               {releaseYear}
             </Typography>
           </Box>
-
-          {/* Liked is just an icon, not a button: changing it happens in the edit dialog. */}
-          {liked ? (
-            <FavoriteIcon
-              titleAccess="Liked"
-              sx={{ color: "primary.main", flexShrink: 0 }}
-            />
-          ) : (
-            <FavoriteBorderIcon
-              titleAccess="Not liked"
-              sx={{ color: "primary.main", flexShrink: 0 }}
-            />
-          )}
         </Box>
 
-        {/* BOTTOM ROW: status tag on the left, "..." on the right.*/}
+        {/* BOTTOM ROW: status tag and opinion on the left, "..." on the right.*/}
         <Box
           sx={{
             display: "flex",
@@ -143,11 +135,36 @@ function MediaCard({
             mt: 2,
           }}
         >
-          <Chip
-            label={status}
-            size="small"
-            sx={{ bgcolor: "background.default" }}
-          />
+          {/* Left side: the status tag, with the opinion chip right next to it.
+              The opinion is just a tag, not a button: changing it happens in the edit dialog.
+              With no opinion, no chip is shown. flexWrap lets the chips go on two lines
+              if the card is narrow. */}
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              flexWrap: "wrap",
+            }}
+          >
+            <Chip
+              label={status}
+              size="small"
+              sx={{ bgcolor: "background.default" }}
+            />
+            {OpinionIcon && (
+              <Chip
+                icon={<OpinionIcon />}
+                label={opinionInfo[opinion].label}
+                size="small"
+                sx={{
+                  bgcolor: "background.default",
+                  //The icon in the stronger purple
+                  "& .MuiChip-icon": { color: "primary.main" },
+                }}
+              />
+            )}
+          </Box>
 
           <>
             <IconButton
